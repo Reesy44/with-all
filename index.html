@@ -2641,7 +2641,9 @@ function settle(d, c) {
   const now = tidyAnswers(c.answers), from = d.from || (d.from = copy(now)), late = [];
   for (const id of ALL) {
     if (JSON.stringify(now[id]) === JSON.stringify(from[id])) continue;
-    if (!(d.touched || ALL).includes(id) || areaAt(d, id) <= c.updated) { late.push(id); if (now[id]) d.answers[id] = copy(now[id]); else delete d.answers[id]; if (d.touched) d.touched = d.touched.filter(x => x !== id); }
+    const mine = d.answers[id], both = d.touched && d.touched.includes(id) && mine && now[id] && areaAt(d, id) <= c.updated && (!isRel(id) || sameName(mine.name, now[id].name)) && !alike(tidyAnswer(mine, id), from[id]) ? bothAnswers(mine, now[id]) : null;
+    if (both && !alike(tidyAnswer(both, id), now[id])) { late.push(id); d.answers[id] = both; }                 // words waited here, and others were written there: both stay
+    else if (!(d.touched || ALL).includes(id) || areaAt(d, id) <= c.updated) { late.push(id); if (now[id]) d.answers[id] = copy(now[id]); else delete d.answers[id]; if (d.touched) d.touched = d.touched.filter(x => x !== id); }
     if (now[id]) from[id] = copy(now[id]); else delete from[id];
   }
   return late;
@@ -2781,7 +2783,7 @@ VIEWS.checkin = st => {
     const was = d.answers[id], first = redo && redo.answers[id], other = (d.others || []).filter(x => x.id === id).pop();
     if (was && !own(was)) { forward(); return; }         // about somebody who had this place before: that stays
     if (other) d.others = d.others.filter(x => x !== other);
-    if (first) { d.answers[id] = copy(first); if (d.touched) d.touched = d.touched.filter(x => x !== id); Win.preview(id, own(first) ? first.score : 0); saveSoon(); forward(); return; }
+    if (first) { d.answers[id] = copy(first); if (d.touched) d.touched = d.touched.filter(x => x !== id); d.updated = stamp(); (d.at = d.at || Object.fromEntries(ALL.map(k => [k, areaAt(d, k)])))[id] = d.updated; Win.preview(id, own(first) ? first.score : 0); saveSoon(); forward(); return; }
     if (other) d.answers[id] = other.a; else delete d.answers[id];
     if (was) (d.skip = d.skip || {})[id] = was;          // still there when the person comes back to this step
     touch(); saveSoon(); Win.preview(id, 0); forward();
@@ -2817,7 +2819,7 @@ VIEWS.bridge = () => {
   v.slide = true; return v;
 };
 function finish() {
-  const d = state.draft; if (!d) return; if (!example()) store.sync(state);
+  let d = state.draft; if (!d) return; if (!example()) { store.sync(state); if (state.draft) d = state.draft; }
   if (d.id) { const c = foldDraft(true); if (c && live().includes(c)) go('done', { id: c.id, fresh: true }, { replace: true }); else go('home', {}, { replace: true }); return; }
   const ans = scored(d);
   if (!Object.keys(ans).length) { dropDraft(); save(); go('home', {}, { replace: true }); toast('Nothing was answered, so nothing was saved.'); return; }
@@ -3050,13 +3052,24 @@ const dirty = E => { const a = tidyAnswers(E.answers), b = tidyAnswers(E.was); r
 /* a correction in progress is written down as it is typed, so a closed tab loses nothing */
 let editTimer = 0, editSince = 0;
 const waiting = c => { const E = example() ? null : obj(store.notes.edits)[c.id]; return E && E.id === c.id && E.answers && E.was ? E : null; };         // a correction of this check-in that was cut off
+/* The same correction may be open in the other copy: has it been carried on ('newer') or closed ('gone') there, with nothing typed here since? */
+function elsewhere(E) {
+  if (!E || example() || E.typed) return ''; const o = obj(store.notes.edits)[E.id];
+  return o ? num(o.at) > num(E.at) ? 'newer' : '' : E.noted ? 'gone' : '';
+}
+function followEdit() {                          // true when the page has to be drawn again
+  const E = ui.edit, how = elsewhere(E); if (!how) return false;
+  ui.edit = how === 'newer' ? copy(obj(store.notes.edits)[E.id]) : null; return true;
+}
 function noteEdit(wait, done) {                  // `done`: the check-in whose correction is over
   const t = performance.now(); clearTimeout(editTimer); if (example()) return;
-  const f = () => { editTimer = 0; const all = { ...obj(store.notes.edits) }, E = ui.edit; if (done) delete all[done]; if (E) { if (dirty(E)) all[E.id] = copy(E); else delete all[E.id]; } store.note({ edits: Object.keys(all).length ? all : null }); };
+  if (wait && ui.edit) { ui.edit.at = stamp(); ui.edit.typed = true; }
+  const f = () => { editTimer = 0; store.peek(); if (!done && followEdit()) return; const all = { ...obj(store.notes.edits) }, E = ui.edit; if (done) delete all[done]; if (E) { if (dirty(E)) { delete E.typed; E.noted = true; all[E.id] = copy(E); } else delete all[E.id]; } store.note({ edits: Object.keys(all).length ? all : null }); };
   if (!wait) { f(); return; } if (!editTimer) editSince = t; editTimer = setTimeout(f, Math.max(0, Math.min(400, editSince + 900 - t)));
 }
 /* Puts a correction into its check-in. Returns false when an area has words but no number. */
 function keepEdit(quietly) {
+  if (ui.edit && !example()) { store.peek(); followEdit(); }
   const E = ui.edit, c = E && live().find(x => x.id === E.id); if (!E) return true;
   const lost = ALL.find(id => loose(E.answers[id]));
   if (c && dirty(E) && (lost || !Object.keys(tidyAnswers(E.answers)).length)) {
@@ -3064,6 +3077,9 @@ function keepEdit(quietly) {
     toast(`${cap(nameOf(lost || 'heart'))} needs a number before it can be saved.`, 'Go back', () => { ui.edit = copy(E); go('entry', { id: E.id }); }); return false;
   }
   ui.edit = null; noteEdit(false, E.id); if (!c) return true;
+  // an area that was also changed another way in the meantime keeps the words of both
+  const T = x => JSON.stringify(tidyAnswer(x, 'heart', true));
+  for (const id of ALL) { const a = c.answers[id], e = E.answers[id], w = E.was[id]; if (a && e && T(a) !== T(w) && T(e) !== T(w) && T(a) !== T(e) && (!isRel(id) || sameName(a.name, e.name))) E.answers[id] = num(E.at) > c.updated ? bothAnswers(a, e) : bothAnswers(e, a); }
   const undo = copy(c.answers), marks = { ...state.plansDone }; if (!weave(c, E.was, E.answers)) return true; const at = c.updated; save();
   toast(example() ? 'Changed in the example only.' : 'Your changes are saved.', 'Undo', () => { const x = live().find(y => y.id === c.id); if (!x) return; x.answers = undo; x.updated = Math.max(stamp(), at + 1); state.plansDone = marks; save(); if (TABBED.includes(ui.st.view)) again(); });
   return true;
@@ -3103,7 +3119,7 @@ VIEWS.yours = () => {
       const was = r.name, now = input.value.trim(); if (!now || now === was) { input.value = was; return; }
       if (S.rels.some(x => x !== r && sameName(x.name, now))) { note.hidden = false; note.textContent = `You already have “${now}”. Choose a different name so you can tell them apart.`; input.value = was; return; }
       r.name = now; touch(); const old = history8(r.id).filter(x => sameName(x.a.name, was)), d = state.draft && state.draft.answers[r.id], half = d && sameName(d.name, was) ? d : null; Win.set(levelsNow());
-      const all = () => { const t = stamp(); for (const x of old) { x.a.name = now; x.c.updated = t; } if (half) { half.name = now; state.draft.updated = t; } save(); Win.set(levelsNow()); };
+      const all = () => { const t = stamp(); for (const x of old) { x.a.name = now; x.c.updated = t; } if (half) { half.name = now; state.draft.updated = t; if (state.draft.at) state.draft.at[r.id] = t; } save(); Win.set(levelsNow()); };
       if (!old.length && !half || sameName(was, now)) { note.hidden = true; all(); return; }
       note.hidden = false; note.replaceChildren(old.length ? `Older entries keep the name “${was}”. ` : `The words in your unfinished check-in keep the name “${was}”. `, link('Same relationship, use the new name for those too', () => { all(); note.textContent = `Done. Older entries now say “${now}”.`; }));
     } });
@@ -3171,17 +3187,19 @@ function boot() {
   setTimeout(() => store.connect(mine0), 60);
 
   addEventListener('storage', e => {               // the same app open in another tab
-    if (e.key === KEY + '.notes') { store.peek(); return; }
+    if (e.key === KEY + '.notes') { store.peek(); editMoved(); return; }
     if (e.key !== KEY || example()) return;
     if (e.newValue === null) { store.peek(); ui.edit = null; Object.assign(state, blank()); go('welcome', {}, { replace: true }); return; }
     look();
   });
+  function editMoved() { const was = ui.edit; if (!followEdit()) return; again(); if (!ui.edit && was) toast('This correction was closed in the other window.'); }
   function look() {                                // shows what the other copy has written, also when this one slept through it
-    if (example() || !ui.st) return; const d = state.draft, r = store.sync(state);
+    if (example() || !ui.st) return; const d = state.draft, r = store.sync(state); editMoved();
     if (!state.settings && store.typing()) { go('welcome', {}, { replace: true }); return; }
     if (r.mixed) saveSoon(); if (!store.typing()) { store.onmerge(r.changed); return; }
     if (state.draft !== d) { go('home', {}, { replace: true }); if (today()) toast('This check-in is already finished.'); return; }
     const c = d && d.id && live().find(x => x.id === d.id), late = c ? settle(d, c) : [];
+    if (d && d.id && !c) { dropDraft(); save(); go('home', {}, { replace: true }); toast('This check-in was deleted in the other window.'); return; }
     if (late.length) again(); else if (r.took.length) joined(r.took); if (r.mixed) toast('What you wrote in the other window is here too.');
   }
   addEventListener('pageshow', e => { if (e.persisted) look(); });
