@@ -1589,6 +1589,94 @@ function createFlatWindow(host, opts) {
 }
 
 /* ------------------------------------------------------------------ *
+ *  The light window: one small drawing, no blur, no big layers. It is for
+ *  iPhones and for any phone where a heavier window made the page crash.
+ *  It answers to the same functions as the other two.
+ * ------------------------------------------------------------------ */
+function createLightWindow(host, { glass, colors, reduced }) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { alpha: false }); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), mix = (a, b, t) => a.map((x, i) => Math.round(x + (b[i] - x) * t)), css = (c, a) => `rgba(${c.join()},${a})`;
+  const path = p => { const q = new Path2D(); p.forEach(([x, y], i) => i ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); return q; };
+  const box = p => { const xs = p.map(q => q[0]), ys = p.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  const W = {}, P = {};
+  for (const n of ['me', 'people']) {
+    const G = glass[n]; W[n] = { frame: path(G.frame), box: box(G.frame), mid: G.center, panes: [] };
+    for (const id in G.panes) {
+      const c = rgb(colors[id]), b = box(G.panes[id].outline);
+      P[id] = { id, win: n, c, box: b, outline: G.panes[id].outline, at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], level: 0,
+        bits: G.panes[id].pieces.map((p, i) => { const t = ((i * 37 + id.charCodeAt(0) * 13) % 10) / 10, m = box(p); return { path: path(p), v: 0, to: 0, wait: 0, on: css(mix(c, [255, 255, 255], .05 + t * .2), 1), hot: css(mix(c, [255, 255, 255], .45), 1), off: css(mix(mix(c, [16, 19, 22], .74), [0, 0, 0], t * .25), 1), box: m }; }) };
+      W[n].panes.push(P[id]);
+    }
+  }
+  let region = { x: 0, y: 0, w: innerWidth, h: innerHeight * .5 }, which = 'me', focusId = null, cam = null, turn = 0, raf = 0, last = 0, dead = false, stopped = false, party = 0, vw = 0, vh = 0, dpr = 1;
+  function size() { vw = host.clientWidth || innerWidth; vh = host.clientHeight || innerHeight; dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.9e6 / (vw * vh))); const a = Math.round(vw * dpr), b = Math.round(vh * dpr); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; } }
+  function goal() {
+    const f = focusId ? P[focusId].box : W[which].box, px = focusId ? 26 : 30, py = Math.min(26, region.h * .07);
+    return { cx: (f[0] + f[2]) / 2, cy: (f[1] + f[3]) / 2, s: Math.max(.01, Math.min((region.w - 2 * px) / (f[2] - f[0]), Math.max(20, region.h - 2 * py) / (f[3] - f[1]))), sx: region.x + region.w / 2, sy: region.y + region.h / 2 };
+  }
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#14171b'; g.fillRect(0, 0, vw, vh);
+    const R = Math.max(cam.s * 1100, 160); let q = g.createRadialGradient(cam.sx, cam.sy, 0, cam.sx, cam.sy, R); q.addColorStop(0, 'rgba(70,80,91,.55)'); q.addColorStop(1, 'rgba(70,80,91,0)'); g.fillStyle = q; g.fillRect(0, 0, vw, vh);
+    for (const n of ['me', 'people']) {
+      const side = n === 'me' ? -turn : 1 - turn, o = Math.max(0, 1 - Math.abs(side) * 1.25); if (o < .01) continue;
+      const w = W[n], s = cam.s * dpr, ox = (cam.sx + side * Math.max(region.w, 340)) * dpr, oy = cam.sy * dpr, m = n === which ? [cam.cx, cam.cy] : [(w.box[0] + w.box[2]) / 2, (w.box[1] + w.box[3]) / 2];
+      g.globalAlpha = o; g.setTransform(s, 0, 0, s, ox - m[0] * s, oy - m[1] * s); g.lineJoin = 'round';
+      // coloured light on the wall around the window and on the floor below it
+      g.globalCompositeOperation = 'lighter';
+      for (const p of w.panes) { const a = p.bits.reduce((t, b) => t + b.v, 0) / 10 * (focusId && focusId !== p.id ? .15 : 1); if (a < .02) continue; const [x, y] = p.at, r = 640;
+        q = g.createRadialGradient(x, y, 60, x, y, r); q.addColorStop(0, css(p.c, .34 * a)); q.addColorStop(1, css(p.c, 0)); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r);
+        if (!focusId) { g.save(); g.translate(x + (x - w.mid[0]) * .5 + 170, w.box[3] + 420 + (w.mid[1] - y) * .28); g.transform(1, 0, -.5, .34, 0, 0); q = g.createRadialGradient(0, 0, 0, 0, 0, 380); q.addColorStop(0, css(p.c, .36 * a)); q.addColorStop(.5, css(p.c, .2 * a)); q.addColorStop(1, css(p.c, 0)); g.fillStyle = q; g.fillRect(-380, -380, 760, 760); g.restore(); } }
+      g.globalCompositeOperation = 'source-over';
+      // stone and lead
+      for (const [lw, c] of [[150, 'rgba(38,43,49,.6)'], [112, '#2a3037'], [84, '#363e46'], [58, '#23282e'], [30, '#0e1114']]) { g.lineWidth = lw; g.strokeStyle = c; g.stroke(w.frame); }
+      g.fillStyle = '#0e1114'; g.fill(w.frame);
+      for (const p of w.panes) { const dim = focusId && focusId !== p.id;
+        for (const b of p.bits) { g.fillStyle = b.off; g.fill(b.path); if (b.v > .01) {
+          g.globalAlpha = o * b.v * (dim ? .18 : 1); q = g.createRadialGradient(w.mid[0], w.mid[1], 40, w.mid[0], w.mid[1], 760); q.addColorStop(0, b.hot); q.addColorStop(.5, b.on); q.addColorStop(1, b.on); g.fillStyle = q; g.fill(b.path); g.globalAlpha = o; }
+          g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.07)'; g.stroke(b.path); } }
+      g.globalAlpha = 1;
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!focusId) { const y0 = region.y + region.h * .98; q = g.createLinearGradient(0, y0, 0, Math.min(vh, y0 + 260)); q.addColorStop(0, 'rgba(15,18,21,0)'); q.addColorStop(1, 'rgba(15,18,21,.62)'); g.fillStyle = q; g.fillRect(0, y0, vw, vh - y0); }
+  }
+  function frame(now) {
+    raf = 0; if (dead || stopped) return; const dt = Math.min(.05, last ? (now - last) / 1000 : .016), k = reduced ? 1 : 1 - Math.exp(-dt * 7), G = goal(); last = now; let on = false;
+    if (!cam) cam = G; for (const i in G) { const d = G[i] - cam[i]; if (Math.abs(d) > (i === 's' ? .0005 : .3)) { cam[i] += d * k; on = true; } else cam[i] = G[i]; }
+    const t = which === 'people' ? 1 : 0; if (Math.abs(t - turn) > .002) { turn += (t - turn) * k; on = true; } else turn = t;
+    for (const id in P) for (const b of P[id].bits) if (b.v !== b.to) { on = true; if (b.wait > 0) b.wait -= dt * 1000; else { b.v += (b.to - b.v) * (reduced ? 1 : 1 - Math.exp(-dt * 9)); if (Math.abs(b.to - b.v) < .01) b.v = b.to; } }
+    draw(); if (on) wake(); else last = 0;
+  }
+  function wake() { if (!raf && !dead && !stopped) raf = requestAnimationFrame(frame); }
+  function light(id, n, gap, wait) { const p = P[id], was = p.bits.filter(b => b.to).length; p.bits.forEach((b, i) => { b.to = i < n ? 1 : 0; b.wait = gap && b.v !== b.to ? (wait || 0) + (b.to ? Math.max(0, i - was) : Math.max(0, was - 1 - i) * .5) * gap : 0; }); wake(); }
+  const whole = n => Math.max(0, Math.min(10, Math.round(n || 0)));
+  size();
+  return {
+    setRegion(r) { const first = !cam || region.w < 2; region = { x: r.x, y: r.y, w: Math.max(1, r.w), h: Math.max(1, r.h) }; if (first || reduced) cam = goal(); wake(); },
+    show(n) { if (n !== 'me' && n !== 'people') return; which = n; if (focusId && P[focusId].win !== n) focusId = null; wake(); },
+    set(l, o) { clearTimeout(party); let k = 0; for (const id in P) if (l && id in l) { P[id].level = whole(l[id]); const a = o && o.animate; light(id, P[id].level, a ? 70 : 0, a && P[id].win === which ? k++ * 130 : 0); } },
+    preview(id, n) { if (P[id]) { P[id].level = whole(n); light(id, P[id].level, 30); } },
+    focus(id) { focusId = id && P[id] ? id : null; if (focusId) which = P[focusId].win; wake(); },
+    celebrate() { clearTimeout(party); let k = 0; for (const p of W[which].panes) light(p.id, 10, 60, k++ * 120); party = setTimeout(() => { for (const id in P) light(id, P[id].level, 60); }, reduced ? 1200 : 3000); },
+    tilt() {}, rest() {},
+    paneAt(x, y) { const b = host.getBoundingClientRect(), G = goal(), u = (x - b.left - G.sx) / G.s + G.cx, v = (y - b.top - G.sy) / G.s + G.cy;
+      for (const p of W[which].panes) { let hit = false; const o = p.outline; for (let i = 0, j = o.length - 1; i < o.length; j = i++) { const [xi, yi] = o[i], [xj, yj] = o[j]; if ((yi > v) !== (yj > v) && u < (xj - xi) * (v - yi) / (yj - yi) + xi) hit = !hit; } if (hit) return p.id; } return null; },
+    resize() { size(); if (cam) cam = goal(); wake(); },
+    pause() { stopped = true; if (raf) cancelAnimationFrame(raf); raf = 0; last = 0; }, resume() { stopped = false; wake(); },
+    dispose() { dead = true; clearTimeout(party); if (raf) cancelAnimationFrame(raf); cv.width = cv.height = 1; cv.remove(); }
+  };
+}
+/* Which window this phone can take: 0 all of them, 1 only the light one, 2 none. iPhones start with the light one. When the page
+   crashed while it was on screen, the mark below is still there on the next start, and that start goes one step lighter. */
+const LOOK = (() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), K = 'withall.look'; let n = ios ? 1 : 0;
+  const mark = on => { try { if (on) sessionStorage.setItem(K, '1'); else sessionStorage.removeItem(K); } catch (e) {} };
+  try { const o = JSON.parse(localStorage.getItem(K)); if (o && Date.now() - o.at < 7 * 864e5) n = Math.max(n, o.n); } catch (e) {}
+  try { if (sessionStorage.getItem(K)) { n = Math.min(2, n + 1); localStorage.setItem(K, JSON.stringify({ n, at: Date.now() })); } } catch (e) {}
+  mark(!document.hidden); document.addEventListener('visibilitychange', () => mark(!document.hidden)); addEventListener('pagehide', () => mark(false)); addEventListener('pageshow', () => mark(!document.hidden));
+  return n;
+})();
+
+/* ------------------------------------------------------------------ *
  *  Data. One plain object, kept on this device, and in the person's own
  *  Claude account when the page runs there. Nothing is ever sent elsewhere.
  * ------------------------------------------------------------------ */
@@ -2100,12 +2188,12 @@ function leaveExample() { if (!example()) return; state = mine; mine = null; sto
  * ------------------------------------------------------------------ */
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const Win = {
-  w: null, kind: '', layer: null, no3d: false, busy: false, losses: 0,
+  w: null, kind: '', layer: null, no3d: LOOK > 0, busy: false, losses: 0,
   want: { region: null, show: 'me', levels: Object.fromEntries(ALL.map(a => [a, 0])), focus: null, rest: false },
   start() { if (!this.w) this.flat(); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => this.deeper(), 60))); },
   bed() { const e = h('div', { style: { opacity: this.w ? '0' : '1' } }); $('#room').append(e); return e; },
   opts(onLost) { return { glass: GLASS, colors: COLORS, reduced: REDUCED.matches, want: this.want, onLost }; },
-  flat() { const layer = this.bed(); this.swap(createFlatWindow(layer, this.opts()), 'flat', layer); },
+  flat() { const layer = this.bed(); this.swap(LOOK > 1 ? { rest() {}, dispose() {} } : LOOK ? createLightWindow(layer, this.opts()) : createFlatWindow(layer, this.opts()), 'flat', layer); },      // LOOK: what this phone can take
   async deeper() {                                 // one start at a time
     if (this.no3d || this.busy || document.hidden || typeof window.createWindow3D !== 'function') return;
     this.busy = true; const layer = this.bed();
