@@ -1,5 +1,5 @@
 // Lets the app open without internet. Keeps copies of the app's own files and its two fonts. It never sees or stores anything a person writes.
-const NAME = 'with-all-959f1b07c9', OWN = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const NAME = 'with-all-e1a11f0193', OWN = ['./', 'manifest.webmanifest', 'icon-192-4b2c36.png', 'icon-512-4b2c36.png'];
 async function fonts(c) {                          // the page asks for its fonts before this helper is awake, so fetch them here too
   const m = (await (await c.match('./')).text()).match(/https:\/\/fonts\.googleapis\.com\/css2[^"]+/); if (!m) return;
   const url = m[0].replace(/&amp;/g, '&'), r = await fetch(url, { mode: 'cors', credentials: 'omit' }); if (!r.ok) return;

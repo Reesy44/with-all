@@ -11,25 +11,25 @@
  "theme_color": "#14171b",
  "icons": [
   {
-   "src": "icon-192.png",
+   "src": "icon-192-4b2c36.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-512.png",
+   "src": "icon-512-4b2c36.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icon-mask-192.png",
+   "src": "icon-mask-192-4b2c36.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "maskable"
   },
   {
-   "src": "icon-mask-512.png",
+   "src": "icon-mask-512-4b2c36.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
@@ -41,7 +41,7 @@
    "url": "./#checkin",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "icon-192-4b2c36.png",
      "sizes": "192x192",
      "type": "image/png"
     }
@@ -52,7 +52,7 @@
    "url": "./#growth",
    "icons": [
     {
-     "src": "icon-192.png",
+     "src": "icon-192-4b2c36.png",
      "sizes": "192x192",
      "type": "image/png"
     }

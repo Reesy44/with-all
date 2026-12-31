@@ -231,7 +231,7 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
 .moved li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 16px; line-height: 1.3; color: var(--ct); } .moved span { min-width: 0; overflow-wrap: break-word; } .moved b { flex: none; font-weight: 400; color: var(--plaster); } .moved b.same { color: var(--soft); }
 .namelist.slow li { opacity: .5; transition: opacity 1.1s ease, text-shadow 1.1s ease; } .namelist.slow li.lit { opacity: 1; text-shadow: 0 0 26px var(--c); }
 .care { margin-top: 16px; padding: 14px 16px; border-radius: 13px; background: rgba(8,10,12,.62); color: var(--plaster); box-shadow: inset 0 0 0 1.5px rgba(244,243,239,.5); font-size: 16px; line-height: 1.45; }
-.ideas { margin-top: 16px; } .ideas small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ideas { margin-top: 16px; } .ideas.flat { margin-top: 0; } .ideas.flat li:first-child button { border-top: 0; } .ideas .p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; } .ideas small { display: block; font-size: 15px; font-weight: 400; color: var(--soft); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ideas li button { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 50px; padding: 11px 2px; border-top: 1px solid var(--line); line-height: 1.35; }
 .ideas li button svg { width: 20px; height: 20px; flex: none; color: var(--ct); }
 .ideas li button[aria-pressed=true] { color: var(--ct); font-weight: 600; }
@@ -365,7 +365,7 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192-4b2c36.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2474,6 +2474,19 @@ function changeAt(id, c) {                       // change against the entry bef
   const l = history8(id), i = l.findIndex(x => x.c.id === c.id), a = l[i], b = l[i - 1];
   return !a || !b || (isRel(id) && !sameName(a.a.name, b.a.name)) ? null : a.a.score - b.a.score;
 }
+/* Goals that were done before a higher number, the newest first. It says what happened, never why. */
+function helpedOf(id, skip) {
+  const l = history8(id).filter(x => x.c.id !== skip && mineNow(id, x.a)), out = new Map();
+  for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i], p = a.a.plan.trim(), k = p.toLowerCase(); if (p && b.a.kept === 'yes' && b.a.score > a.a.score) { out.delete(k); out.set(k, { plan: p, from: a.a.score, to: b.a.score, at: a.c.at }); } }
+  return [...out.values()].reverse();
+}
+/* The entry whose goal is running now and can still be changed: not after a long break, and not once it is ticked off. */
+const goalNow = id => { const x = lastFor(id); return x && !longAgo(x.c) && !state.plansDone[x.c.id + ':' + id] ? x : null; };
+/* A few check-ins together tell more than one. Four beside the four before, about the same person, or null while there are fewer. */
+function lately(id) {
+  const l = history8(id).filter(x => mineNow(id, x.a)).map(x => x.a.score), mid = a => a.reduce((x, y) => x + y, 0) / a.length; if (l.length < 8) return null;
+  return { now: mid(l.slice(-4)), before: mid(l.slice(-8, -4)) };
+}
 /* What happened to one area over a stretch of time: { from, by } or null when there is nothing to compare. */
 function since(id, months) {
   const cur = lastFor(id); if (!cur) return null; const n = new Date(), from = months ? +new Date(n.getFullYear(), n.getMonth() - months, n.getDate()) : 0, l = history8(id);
@@ -2653,7 +2666,8 @@ function shard(id, n) {
 const VIEWS = {};
 const ui = { view: null, st: null, i: 0, side: 'me', range: '3m', who: {}, setup: null, edit: null, played: false, seen: {}, scrolls: {}, hist: true, stack: [], booted: false };
 const SPLIT = matchMedia('(orientation: landscape) and (max-height: 540px)');
-const HASH = { home: 'home', growth: 'growth', area: 'growth', entry: 'growth', walk: 'growth', yours: 'yours' };
+const HASH = { home: 'home', growth: 'growth', area: 'growth', goal: 'growth', entry: 'growth', walk: 'growth', yours: 'yours' };
+const VERSION = 'Version 4, December 30, 2026';      // goes up with every version that goes live, and is the tag on GitHub (v4)
 const TABBED = ['home', 'growth', 'area', 'entry', 'yours'];
 
 function guard(st) {
@@ -2663,6 +2677,7 @@ function guard(st) {
   if (['checkin', 'bridge'].includes(st.view) && !state.draft) return { view: 'home' };
   if (['entry', 'done', 'pray'].includes(st.view) && !live().some(c => c.id === st.id)) return { view: st.view === 'entry' ? 'growth' : 'home' };
   if (st.view === 'done' && ui.over === st.id || st.view === 'pray' && !canPray(live().find(c => c.id === st.id))) return { view: 'home' };
+  if (st.view === 'goal' && !(ALL.includes(st.id) && goalNow(st.id))) return { view: 'area', id: st.id };
   if (st.view === 'walk' && !Walk.can()) return { view: 'growth' };
   if (!VIEWS[st.view]) return { view: 'home' };
   return st;
@@ -2705,7 +2720,7 @@ function leaving() { const a = document.activeElement; if (a && a.matches && a.m
 
 function render(st, dir, scroll) {
   const old = ui.view; let v;
-  if (ui.edit && !(st.view === 'entry' && st.id === ui.edit.id)) keepEdit();                    // nothing typed is ever dropped on the way out
+  if (ui.edit && !(ui.edit.goal ? st.view === 'goal' && st.id === ui.edit.goal : st.view === 'entry' && st.id === ui.edit.id)) keepEdit();                    // nothing typed is ever dropped on the way out
   if (state.draft && state.draft.id && ui.st && ['checkin', 'bridge'].includes(ui.st.view) && !['checkin', 'bridge', 'done'].includes(st.view)) foldDraft();
   try { v = VIEWS[st.view](st); } catch (e) { console.error(e); if (st.view === 'home') throw e; go('home', {}, { replace: true }); return; }
   Walk.turn(st); ui.st = st; v.name = st.view; ui.view = v;
@@ -3061,10 +3076,10 @@ function tickRow(c, id, opt) {
   const a = c.answers[id], k = c.id + ':' + id, li = h('li', { class: state.plansDone[k] ? 'done' : '' });
   const t = h('button', { type: 'button', class: 'tick', role: 'checkbox', 'aria-checked': String(!!state.plansDone[k]), 'aria-label': 'Done: ' + a.plan, onclick: () => {
     const on = !state.plansDone[k]; if (on) { feel(14); state.plansDone[k] = Date.now(); } else delete state.plansDone[k]; state.plansAt = stamp();
-    t.setAttribute('aria-checked', String(on)); li.classList.toggle('done', on); save(); if (on && !REDUCED.matches) Win.call('gleam', id);
+    t.setAttribute('aria-checked', String(on)); li.classList.toggle('done', on); save(); if (opt && opt.ontick) opt.ontick(on); if (on && !REDUCED.matches) Win.call('gleam', id);
   } }, h('i', {}, icon('tick')));
   const words = [h('span', { class: 'p wrap' }, a.plan), opt && opt.plain ? null : h('small', {}, nameOf(id, a))];
-  return colored(id, add(li, [t, h('div', { class: 't' }, opt && opt.plain ? words : h('button', { type: 'button', onclick: () => go('area', { id }) }, words))]));
+  return colored(id, add(li, [t, h('div', { class: 't' }, opt && opt.plain ? words : h('button', { type: 'button', onclick: () => { const g = goalNow(id); go(g && g.c.id === c.id ? 'goal' : 'area', { id }); } }, words))]));
 }
 VIEWS.home = () => {
   const last = latest(), d = !example() && worth(state.draft) ? state.draft : null, nm = state.settings.firstName.trim(), isToday = last && sameDay(last.at, Date.now());
@@ -3095,7 +3110,7 @@ VIEWS.home = () => {
   }
   const fixing = live().find(waiting), E = fixing && waiting(fixing);         // a correction that was cut off
   const spot = h('div', { class: 'keep-spot' }), until = ahead === 1 ? 'tomorrow' : fmt(calm ? due() : 0, ahead < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' });
-  const cut = fixing ? h('div', { class: 'pick mt24' }, h('p', {}, `You were correcting ${longDate(fixing.at)}. Your changes are still here.`), h('div', { class: 'mt12' }, btn('Go back to it', () => { ui.edit = copy(E); go('entry', { id: E.id }); }, 'quiet small'))) : null;
+  const cut = fixing ? h('div', { class: 'pick mt24' }, h('p', {}, E.goal ? 'You were changing a goal. Your words are still here.' : `You were correcting ${longDate(fixing.at)}. Your changes are still here.`), h('div', { class: 'mt12' }, btn('Go back to it', () => { const g = E.goal && goalNow(E.goal), on = g && g.c.id === E.id; ui.edit = copy(E); if (!on) delete ui.edit.goal; go(on ? 'goal' : 'entry', { id: on ? E.goal : E.id }); }, 'quiet small'))) : null;
   const seg = sideSwitch(() => sides(true));
   const v = screen({
     cls: 'big', top: [nameplate('span', 'name', state.settings.appName)], stage: corners, compact: 84, sh: 'calc(56px + clamp(230px, var(--H) * .465, 470px))',
@@ -3189,6 +3204,39 @@ async function closeCheckin() {
   if (store.local || kept) toast('Saved. You can finish it later.');
   else toast('This page cannot keep an unfinished check-in. Finish it now, or save a backup copy.', 'Keep going', () => beginCheckin());
 }
+/* The box a goal is written in, and what can be tapped below it: the same goal again, what was done before a better number, and ideas.
+   `a` is the answer it belongs to. Used in a check-in, and wherever a goal is changed in between. */
+function goalBox(id, a, { same, skip, keep }) {
+  const t = area({ id: 'plan', value: a.plan, placeholder: 'Write it here, or tap an idea', oninput: e => { a.plan = e.target.value; keep(); mark(); } }), list = h('ul', {}), own = helpedOf(id, skip).filter(x => !same || x.plan !== same); let at = 0, from = '';
+  const deck = () => band(a.score || 5) + (a.score > 0 && a.score < 3);          // 1 and 2 have a more careful list for a marriage
+  const mark = () => { for (const b of list.querySelectorAll('button')) { const on = a.plan.includes(b.dataset.t); b.setAttribute('aria-pressed', String(on)); b.firstChild.replaceWith(icon(on ? 'tick' : 'plus')); } };
+  const take = x => {                              // an idea takes the place of another idea, and goes below his own words
+    const now = a.plan.trim(), wasIdea = now === same || own.some(o => o.plan === now) || [1, 3, 5, 9].some(n => ideasOf(id, n).includes(now));
+    a.plan = !now || wasIdea ? (now === x ? '' : x) : now.includes(x) ? now : now + '\n' + x; t.value = a.plan; t.classList.toggle('open', !!a.plan); t.dispatchEvent(new Event('input'));
+  };
+  const row = (x, label, under) => h('li', {}, h('button', { type: 'button', 'data-t': x, onclick: () => take(x) }, icon('plus'), h('span', {}, label || h('span', { class: 'p' }, x), label ? h('small', {}, x) : under ? h('small', {}, under) : null)));
+  const ideas = () => {
+    const all = ideasOf(id, a.score || 5), mine = isRel(id) && a.score && a.score < 3 ? [] : own.slice(0, 2); from = deck();          // with a person at 1 or 2 only the careful list
+    list.replaceChildren(...(same ? [row(same, 'Keep the same goal')] : []), ...mine.map(x => row(x.plan, null, `You did this, and your ${x.from} became ${x.to === 8 ? 'an' : 'a'} ${x.to}.`)), ...[0, 1, 2].map(i => all[(at + i) % all.length]).filter((x, i, l) => x && l.indexOf(x) === i && !mine.some(o => o.plan === x)).map(x => row(x))); mark();
+  };
+  ideas();
+  return { take, ideas: () => { if (from !== deck()) { at = 0; ideas(); } },
+    el: [t, h('div', { class: 'ideas' }, h('p', { class: 'lab soft' }, 'Need an idea?'), list, link('Other ideas', () => { const n = ideasOf(id, a.score || 5).length; at = (at + 3) % n; ideas(); }))] };
+}
+/* A goal can be changed, or added, between two check-ins. It is a correction of the last check-in like any other: written down while it is typed, joined with the other copy, and with an Undo. */
+VIEWS.goal = st => {
+  const id = st.id, x = goalNow(id), c = x.c, name = cap(nameOf(id)), idea = ui.idea; ui.idea = null;
+  if (!ui.edit || ui.edit.goal !== id || ui.edit.id !== c.id) { const E = waiting(c); ui.edit = { ...(E ? copy(E) : { id: c.id, answers: copy(c.answers), was: copy(c.answers) }), goal: id }; }
+  const E = ui.edit, a = E.answers[id] = E.answers[id] || copy(x.a), had = E.was[id] && E.was[id].plan.trim(), g = goalBox(id, a, { same: '', skip: '', keep: () => noteEdit(true) });
+  const left = daysBetween(dayOf(Date.now()), due()), until = left < 1 ? 'your next check-in' : left === 1 ? 'tomorrow' : fmt(due(), left < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' });
+  const v = screen({ top: [ib('back', 'Back', () => back('area'))], stage: h('div', { class: 'mini', 'data-show': '', 'aria-hidden': 'true' }, h('span', {}, name), h('b', {}, String(x.a.score))), compact: 76, sh: 'calc(56px + clamp(90px, min(var(--H) * .26, var(--H) - 430px), 280px))',
+    body: [h('div', { class: 'head' }, h('div', {}, h('h1', { class: name.length > 14 ? 'long' : '' }, name), h('p', { class: 'what' }, `Your goal until ${until}`)), h('output', {}, h('b', {}, String(x.a.score)), h('span', {}, word(x.a.score, id)))),
+      h('div', { class: 'part plan' }, h('label', { class: 'q', for: 'plan' }, had ? 'Change your goal' : planOf(id)), x.a.why.trim() ? h('p', { class: 'hint then wrap' }, `On ${dayName(c.at)} you wrote: “${x.a.why.trim()}”`) : h('p', { class: 'hint' }, CONTENT.goalHint), g.el),
+      h('div', { class: 'mt24' }, link(`See how ${isRel(id) ? 'it' : 'your ' + low(name)} has been going`, () => go('area', { id })))],
+    bar: btn('Done', () => back('area')) });
+  if (idea && !a.plan.includes(idea)) g.take(idea);
+  v.flood = id; v.slide = true; v.after = () => { ui.side = isRel(id) ? 'people' : 'me'; Win.set(levelsNow()); Win.focus(id); }; return v;
+};
 VIEWS.checkin = st => {
   const d = state.draft, step = Math.max(0, Math.min(7, st.step || 0)), id = ALL[step], name = cap(nameOf(id)), redo = d.id ? live().find(c => c.id === d.id) : null;
   if (d.step !== step) { d.step = step; if (worth(d)) saveSoon(); }
@@ -3235,20 +3283,8 @@ VIEWS.checkin = st => {
       return h('div', { class: 'part why' }, q, then && !stale ? h('p', { class: 'hint then wrap' }, 'Last time you wrote: “' + then + '”') : then ? h('p', { class: 'hint' }, link(`See what you wrote on ${dayName(had.c.at)}`, e => e.currentTarget.parentNode.replaceWith(h('p', { class: 'hint then wrap' }, '“' + then + '”')))) : null, t, early && (step === 0 || step === 4) ? h('p', { class: 'tip' }, icon('mic'), 'Rather talk? Tap the microphone on your phone’s keyboard.') : null, care);
     },
     plan() {
-      const t = area({ id: 'plan', value: a.plan, placeholder: 'Write it here, or tap an idea', oninput: e => { a.plan = e.target.value; keep(); mark(); } }), list = h('ul', {}); let at = 0, from = '';
-      const deck = () => band(a.score || 5) + (a.score > 0 && a.score < 3);          // 1 and 2 have a more careful list for a marriage
-      const mark = () => { for (const b of list.querySelectorAll('button')) { const on = a.plan.includes(b.dataset.t); b.setAttribute('aria-pressed', String(on)); b.firstChild.replaceWith(icon(on ? 'tick' : 'plus')); } };
-      const row = (x, label) => h('li', {}, h('button', { type: 'button', 'data-t': x, onclick: () => {
-        const now = a.plan.trim(), wasIdea = now === plan || [1, 3, 5, 9].some(n => ideasOf(id, n).includes(now));
-        a.plan = !now || wasIdea ? (now === x ? '' : x) : now.includes(x) ? now : now + '\n' + x; t.value = a.plan; t.classList.toggle('open', !!a.plan); t.dispatchEvent(new Event('input'));
-      } }, icon('plus'), h('span', {}, label || x, label ? h('small', {}, x) : null)));
-      const ideas = () => {
-        const all = ideasOf(id, a.score || 5); from = deck();
-        list.replaceChildren(...(plan && !stale ? [row(plan, 'Keep the same goal')] : []), ...[0, 1, 2].map(i => all[(at + i) % all.length]).filter((x, i, l) => x && l.indexOf(x) === i).map(x => row(x))); mark();
-      };
-      parts.ideas = () => { if (from !== deck()) { at = 0; ideas(); } }; ideas();
-      return h('div', { class: 'part plan' }, h('label', { class: 'q', for: 'plan' }, planOf(id)), h('p', { class: 'hint' }, CONTENT.goalHint), t,
-        h('div', { class: 'ideas' }, h('p', { class: 'lab soft' }, 'Need an idea?'), list, link('Other ideas', () => { const n = ideasOf(id, a.score || 5).length; at = (at + 3) % n; ideas(); })));
+      const g = goalBox(id, a, { same: plan && !stale ? plan : '', skip: d.id, keep }); parts.ideas = g.ideas;
+      return h('div', { class: 'part plan' }, h('label', { class: 'q', for: 'plan' }, planOf(id)), h('p', { class: 'hint' }, CONTENT.goalHint), g.el);
     }
   };
   /* whoever is already writing, or has moved the page, stays where they are */
@@ -3362,6 +3398,7 @@ function backupFile() {
   return new File([head + '\n\n' + packBackup(state) + '\n'], `${clean(name) || 'With All'} backup ${clean(who) ? clean(who) + ' ' : ''}${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`, { type: 'text/plain' });
 }
 const canSend = f => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) { return false; } };
+function download(f) { const url = URL.createObjectURL(f), a = h('a', { href: url, download: f.name, hidden: true }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }
 /* The phone's own share sheet, or an ordinary download. As text on the clipboard too: the older copy command also works where a frame blocks the newer one. */
 function saveBox(then) {
   const kept = how => {
@@ -3371,7 +3408,7 @@ function saveBox(then) {
   const send = async () => {
     const f = backupFile();
     if (canSend(f)) try { await navigator.share({ files: [f] }); kept('share'); return; } catch (e) { if (e && e.name === 'AbortError') { say.textContent = 'No copy was saved. You can do it any time.'; return; } }
-    const url = URL.createObjectURL(f), a = h('a', { href: url, download: f.name, hidden: true }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); kept('file');
+    download(f); kept('file');
   };
   const say = h('p', { class: 'note', role: 'status' }), out = h('textarea', { class: 'open', readonly: true, hidden: true, 'aria-label': 'Your backup copy', style: { 'max-height': '130px', 'margin-top': '12px' }, onfocus: e => e.target.select() });
   const run = async () => {
@@ -3382,6 +3419,27 @@ function saveBox(then) {
     if (ok) { out.blur(); out.hidden = true; say.replaceChildren('Copied. Now paste it into a note or an email to yourself. It will look like scrambled letters. That is normal. ', link('I have pasted it', () => kept('text'))); } else say.textContent = 'This phone did not allow copying by itself. Press and hold the text above, select all of it, and copy.';
   };
   return h('div', {}, h('p', { class: 'note', style: { margin: '0 0 12px' } }, 'Whoever has this copy can open your answers, so send it only to yourself.'), btn('Save a backup copy', FRAMED ? run : send, 'quiet'), FRAMED ? null : link('Copy it as text instead', run), out, say);
+}
+/* The same check-ins as an ordinary page: to read, to print, or to have when there is no app. It cannot be brought back in, the backup is for that. */
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function wordsFile(list, ids) {
+  const S = state.settings, d = new Date(), p = n => String(n).padStart(2, '0'), day = t => fmt(t, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), who = S.firstName.trim(), title = `${S.appName}${who ? ', ' + who : ''}`, long = t => fmt(t, { month: 'long', day: 'numeric', year: 'numeric' });
+  const part = (id, a) => `<section><h3><i style="background:${COLORS[id]}"></i>${esc(cap(nameOf(id, a)))}: ${a.score} <span>${esc(word(a.score, id))}</span></h3>${a.kept ? `<p class="s">${KEPTSAY[a.kept]}</p>` : ''}${a.why.trim() ? `<p>${esc(a.why.trim())}</p>` : ''}${a.plan.trim() ? `<p><b>Goal and plan:</b> ${esc(a.plan.trim())}</p>` : ''}</section>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>body{font:17px/1.55 Georgia,'Times New Roman',serif;color:#1b1d20;background:#fff;max-width:40em;margin:0 auto;padding:28px 22px 60px}h1{font-size:30px;line-height:1.2;margin:0}h2{font-size:22px;margin:44px 0 6px;padding-top:18px;border-top:1px solid #c9c7c1;break-after:avoid}h3{font-size:18px;margin:20px 0 2px;break-after:avoid}h3 span{font-weight:400;color:#55585c}h3 i{display:inline-block;width:11px;height:15px;border-radius:2px;margin-right:9px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}.s{color:#55585c}footer{margin-top:52px;padding-top:14px;border-top:1px solid #c9c7c1;color:#55585c;font-size:15px}@media print{body{padding:0;font-size:12pt}}</style><\/head><body><h1>${esc(title)}</h1><p class="s">${plural(list.length, 'check-in')}, ${list.length > 1 ? `from ${long(list[0].at)} to ${long(list[list.length - 1].at)}` : long(list[0].at)}. Each number goes from 1 to 10.</p>
+${list.map(c => `<h2>${day(c.at)}</h2>${ids.filter(id => c.answers[id]).map(id => part(id, c.answers[id])).join('')}`).join('\n')}
+<footer>Made on ${long(d)}. This page is for reading. To move to another phone, use the backup copy in the app.</footer><\/body><\/html>`;
+  return new File([html], `${S.appName.replace(/[^\p{L}\p{N} ]/gu, '').trim() || 'With All'} in plain words ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.html`, { type: 'text/html' });
+}
+function wordsBox() {
+  const l = live(); let who = 'all', far = 'all'; const say = h('p', { class: 'note', role: 'status' }), long = l.length > 1 && l[0].at < rangeFrom('3m');
+  const send = async () => {
+    const ids = who === 'me' ? AREAS : who === 'people' ? RELS : ALL, list = live().filter(c => c.at >= rangeFrom(far) && ids.some(id => c.answers[id])); if (!list.length) { say.textContent = 'There is nothing in that part yet.'; return; }
+    const f = wordsFile(list, ids); say.textContent = '';
+    if (canSend(f)) try { await navigator.share({ files: [f] }); say.textContent = `The page with ${plural(list.length, 'check-in')} is where you sent it.`; return; } catch (e) { if (e && e.name === 'AbortError') { say.textContent = 'Nothing was saved. You can do it any time.'; return; } }
+    download(f); say.textContent = `The page with ${plural(list.length, 'check-in')} is with your downloads. Open it to read or print it.`;
+  };
+  return h('div', {}, h('div', { class: 'mt12' }, choice([['all', 'All of it'], ['me', 'Only me'], ['people', 'Only my people']], who, k => { who = k; }, { class: 'seg low', 'aria-label': 'What goes in' })),
+    long ? h('div', { class: 'mt12' }, choice([['3m', '3 months'], ['1y', 'A year'], ['all', 'From the start']], far, k => { far = k; }, { class: 'seg low', 'aria-label': 'How far back' })) : null, h('div', { class: 'mt16' }, btn('Save it in plain words', send, 'quiet')), say);
 }
 window.keepBackup = spot => { const b = saveBox(); b.style.gridColumn = '1 / -1'; spot.append(b); b.querySelector('button').click(); };        // for the card about the home screen
 /* Safari on an iPhone, and a page inside another page, may lose their saved words after a week without a visit. Chrome does not do that. */
@@ -3744,13 +3802,22 @@ VIEWS.area = st => {
       spot.replaceChildren(...add(h('div', {}), [c.el, l.length === 1 ? h('p', { class: 'note', style: { margin: '0 0 12px' } }, all.length === 1 ? 'One entry so far. The line begins with the next one.' : 'One entry in this stretch.') : null, seams.map(t => h('p', { class: 'note', style: { margin: '0 0 12px' } }, t)), card]).childNodes);
     };
     draw(); body.push(spot, rangeSwitch(all, () => { draw(); path(); }) || '');
-    if (cur && cur.a.plan) body.push(h('h2', { class: 'mt36' }, 'Your goal right now'), h('ul', { class: 'plans' }, tickRow(cur.c, id, { plain: true })));
+    const far = cur && lately(id); if (far) {      // like the line behind a scale: one week says little, a month says more
+      const r = x => Math.round(x), d = far.now - far.before, near = Math.abs(d) < .5;
+      body.push(h('h2', { class: 'mt36' }, 'Lately'), h('p', { class: 'soft mt8' }, near ? `Your last four check-ins are much like the four before, around ${r(far.now)}.` : r(far.now) === r(far.before) ? `Your last four check-ins are a little ${d > 0 ? 'higher' : 'lower'} than the four before, around ${r(far.now)}.` : `Your last four check-ins are around ${r(far.now)}. The four before were around ${r(far.before)}.`));
+    }
+    if (cur && (cur.a.plan || goalNow(id))) {
+      const way = h('div', {}), show = () => way.replaceChildren(...(goalNow(id) ? [link(cur.a.plan ? 'Change this goal' : 'Add a goal', () => go('goal', { id }))] : [])); show();
+      body.push(h('h2', { class: 'mt36' }, 'Your goal right now'), cur.a.plan ? h('ul', { class: 'plans' }, tickRow(cur.c, id, { plain: true, ontick: () => { show(); tries(); } })) : h('p', { class: 'soft mt8' }, 'None this time. That is fine.'), way);
+    }
     const kept = all.filter(x => x.a.kept && (!isRel(id) || sameName(x.a.name, name)));
     if (kept.some(x => x.a.kept !== 'no')) {         // nothing to show until something was done. This is not a report card.
       const y = kept.filter(x => x.a.kept === 'yes').length, p = kept.filter(x => x.a.kept === 'partly').length;
       const t = y && p ? `You did ${plural(y, 'plan')} and part of ${p} more.` : y ? `You did ${plural(y, 'plan')}.` : `You did part of ${plural(p, 'plan')}.`;
       const few = kept.slice(-12); body.push(h('h2', { class: 'mt36' }, 'How the plans went'), h('p', { class: 'soft mt8' }, t), h('div', { class: 'marks', role: 'img', 'aria-label': 'Oldest to newest: ' + few.map(x => KEPT[x.a.kept]).join(', ') }, few.map(x => h('i', { class: x.a.kept }))), kept.length > 12 ? h('p', { class: 'faint mt8' }, 'The newest 12.') : '');
     }
+    const good = isRel(id) && n && n < 3 ? [] : helpedOf(id).slice(0, 4);
+    if (good.length) body.push(h('h2', { class: 'mt36' }, 'What helped'), h('p', { class: 'soft mt8' }, 'You did this, and the next number was higher.'), h('ul', { class: 'plist mt8' }, good.map(x => h('li', {}, h('div', {}, h('p', { class: 'wrap' }, x.plan), h('small', {}, `Your ${x.from} became ${x.to === 8 ? 'an' : 'a'} ${x.to}, after ${shortDate(x.at)}`))))));
     const list = h('ul', { class: 'entries' }), show = k => {
       list.replaceChildren(...[...all].reverse().slice(0, k).map(({ c, a }) => h('li', {}, h('button', { type: 'button', class: 'e', onclick: () => go('entry', { id: c.id }), 'aria-label': `Open the check-in from ${longDate(c.at)}` }, h('b', {}, String(a.score)), h('span', {}, shortDate(c.at), isRel(id) && !sameName(a.name, name) ? h('em', {}, `, “${a.name}”`) : null), icon('next')), said(a, true), a.kept ? h('p', { class: 'note' }, KEPTSAY[a.kept]) : null)));
       if (all.length > k) list.append(h('li', {}, link(`Show all ${all.length}`, () => show(1e9))));
@@ -3759,7 +3826,9 @@ VIEWS.area = st => {
   }
   const pool = ideasOf(id, n || 5), at = (all.length * 3) % pool.length;
   const care = careOf(id, n); if (care.length) body.push(h('div', { class: 'mt36' }, care.map(t => h('p', { class: 'care' }, t))));
-  body.push(h('h2', { class: 'mt36' }, 'Ideas to try'), h('ul', { class: 'plist mt8' }, [0, 1, 2].map(i => pool[(at + i) % pool.length]).filter((x, i, l) => x && l.indexOf(x) === i).map(t => h('li', {}, h('p', {}, t)))), h('div', { class: 'mt36' }, verseEl(verseOf(id, n))));
+  const three = [0, 1, 2].map(i => pool[(at + i) % pool.length]).filter((x, i, l) => x && l.indexOf(x) === i), box = h('div', { class: 'mt8' });          // while a goal can be changed, an idea can be taken with one tap
+  function tries() { box.replaceChildren(goalNow(id) ? h('div', { class: 'ideas flat' }, h('ul', {}, three.map(t => h('li', {}, h('button', { type: 'button', 'aria-label': 'Take this as a goal: ' + t, onclick: () => { ui.idea = t; go('goal', { id }); } }, icon('plus'), h('span', {}, t)))))) : h('ul', { class: 'plist' }, three.map(t => h('li', {}, h('p', {}, t))))); } tries();
+  body.push(h('h2', { class: 'mt36' }, 'Ideas to try'), box, h('div', { class: 'mt36' }, verseEl(verseOf(id, n))));
   const v = screen({ top: [ib('back', 'Back', () => back('growth')), h('span', { class: 'gap' })], stage: h('div', { class: 'mini', 'data-show': '', 'aria-hidden': 'true' }, h('span', {}, name), h('b', {}, n ? String(n) : '')), compact: 76, sh: 'calc(56px + clamp(140px, var(--H) * .32, 330px))', body });
   v.flood = id; v.after = () => { ui.side = isRel(id) ? 'people' : 'me'; Win.set(levelsNow()); Win.focus(id); }; return v;
 };
@@ -3802,7 +3871,7 @@ function keepEdit(quietly) {
   const T = x => JSON.stringify(tidyAnswer(x, 'heart', true));
   for (const id of ALL) { const a = c.answers[id], e = E.answers[id], w = E.was[id]; if (a && e && T(a) !== T(w) && T(e) !== T(w) && T(a) !== T(e) && (!isRel(id) || sameName(a.name, e.name))) E.answers[id] = num(E.at) > c.updated ? bothAnswers(a, e) : bothAnswers(e, a); }
   const undo = copy(c.answers), marks = { ...state.plansDone }; if (!weave(c, E.was, E.answers)) return true; const at = c.updated; save();
-  toast(example() ? 'Changed in the example only.' : 'Your changes are saved.', 'Undo', () => { const x = live().find(y => y.id === c.id); if (!x) return; x.answers = undo; x.updated = Math.max(stamp(), at + 1); state.plansDone = marks; save(); if (TABBED.includes(ui.st.view)) again(); });
+  toast(example() ? 'Changed in the example only.' : E.goal ? 'Your goal is saved.' : 'Your changes are saved.', 'Undo', () => { const x = live().find(y => y.id === c.id); if (!x) return; x.answers = undo; x.updated = Math.max(stamp(), at + 1); state.plansDone = marks; save(); if (TABBED.includes(ui.st.view)) again(); });
   return true;
 }
 VIEWS.entry = st => {
@@ -3929,11 +3998,12 @@ VIEWS.yours = () => {
     help, set('Where your answers are', null, h('p', { class: 'soft', role: 'status', 'data-where': '' }, whereWords()), damaged() ? h('p', { class: 'note' }, 'Some saved data on this device could not be read. A copy of it was kept, and nothing was thrown away.') : null),
     set('Backup copy', 'All your check-ins in one file, to keep somewhere safe or to move to another phone.' + (store.notes.copied ? ` Last one: ${dayName(store.notes.copied)}, with ${plural(num(store.notes.copiedN), 'check-in')}.` : ''), saveBox(), h('details', {}, h('summary', { class: 'link' }, 'Bring back a copy'), h('div', { class: 'mt8' }, restoreBox((m, undo) => { again(); toast(m, undo && 'Undo', undo); }))),
       h('details', {}, h('summary', { class: 'link' }, 'Getting a new phone?'), steps(['Here, tap “Save a backup copy” and send it to yourself.', `On the new phone, open ${S.appName} and tap “I have a backup copy”.`, 'Choose the file.']))),
+    live().length && !FRAMED ? set('In plain words', 'Your check-ins as an ordinary page, to read, print or keep. Anyone who has it can read it.', wordsBox()) : null,
     canFeel() ? set('Under your finger', 'A light tick for every piece of glass you light.', h('div', { class: 'mt12' }, choice([['on', 'On'], ['off', 'Off']], store.notes.still ? 'off' : 'on', k => { store.note({ still: k === 'off' ? 1 : 0 }); feel(10); }, { class: 'seg low', 'aria-label': 'A light tick' }))) : null,
     set('The window on this phone', null, windowBox()),
     set('Example', 'See how the app looks after eight check-ins. Your own entries stay as they are.', btn('Look at the example', () => { enterExample(); ui.side = 'me'; go('home'); Win.set(levelsNow(), true); }, 'quiet')),
     set('Start over', null, h('div', { class: 'mt12' }, danger)));
-  body.push(h('p', { class: 'faint mt36' }, 'Bible verses are from the World English Bible, which anyone may use freely. It says Yahweh where many Bibles say the LORD.'));
+  body.push(h('p', { class: 'faint mt36' }, 'Bible verses are from the World English Bible, which anyone may use freely. It says Yahweh where many Bibles say the LORD.'), h('p', { class: 'faint mt8' }, VERSION));
   const v = screen({ cls: 'corner-slot', top: [h('span', { class: 'name', 'data-show': '', 'aria-hidden': 'true' }, 'Make it yours')], compact: 42, sh: '162px', stage: h('div', { class: 'hd', 'data-fade': '' }, h('h1', {}, 'Make it yours'), h('p', {}, example() ? 'Try things out. Nothing here is saved.' : 'Changes save by themselves')), body });
   v.after = () => { Win.focus(null); Win.show(ui.side); Win.set(levelsNow()); }; headRoom(v, 162); return v;
 };
@@ -6720,7 +6790,7 @@ window.NAVE_PICTURE = 'data:image/webp;base64,UklGRjAgAABXRUJQVlA4ICQgAADQyQCdAS
       yes = el('button', { className: 'yes', type: 'button', textContent: 'Save a backup copy', onclick: e => { const c = e.currentTarget.closest('#keep'); e.currentTarget.remove(); window.keepBackup(c); } });
     } else if (ios) text = 'In Safari, tap Share, then “Add to Home Screen”.';
     else text = 'Tap the three dots at the top right, then “Install” or “Add to Home screen”.';
-    const c = el('div', { id: 'keep' }, el('img', { src: 'icon-192.png', alt: '' }), el('div', {}, el('b', { textContent: title }), text),
+    const c = el('div', { id: 'keep' }, el('img', { src: 'icon-192-4b2c36.png', alt: '' }), el('div', {}, el('b', { textContent: title }), text),
       el('div', { className: 'row' }, ...(yes ? [yes] : []), el('button', { className: 'no', type: 'button', textContent: yes && !ios ? 'Not now' : 'Got it', onclick: () => { close(); say('no'); } })));
     c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Home screen'); return c;
   }
