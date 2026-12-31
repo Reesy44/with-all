@@ -176,6 +176,10 @@ input[type=text]:focus, input[type=password]:focus, textarea:focus { border-colo
 .code { margin: 20px 0 14px; padding: 20px 10px; border: 1px solid rgba(244,243,239,.24); border-radius: 15px; background: rgba(6,8,10,.42); text-align: center; font-size: clamp(22px, 7.2vw, 30px); font-weight: 600; letter-spacing: .05em; white-space: nowrap; -webkit-user-select: all; user-select: all; }
 .lock .body, .password .body { min-height: calc(100% - var(--sh)); isolation: isolate; } .lock .body::before, .password .body::before { content: ''; position: absolute; z-index: -1; inset: -34px 0 0; background: linear-gradient(transparent, rgba(10,13,17,.72) 52px); }
 .lock .warn, .password .warn { min-height: 24px; margin: 12px 0 14px; } .rows3 { display: grid; gap: 10px; margin-top: 14px; } .rows3 .btn { margin: 0; }
+.fresh { display: flex; align-items: center; gap: 2px; margin: 14px 0 4px; border-radius: 14px; background: rgba(244,243,239,.07); box-shadow: inset 0 0 0 1px rgba(244,243,239,.13); } .keep-spot:not(:empty) + .fresh { display: none; }
+.fresh .to { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0 8px 12px; text-align: left; font-weight: 600; font-size: 16px; } .fresh .to > span { flex: 1; } .fresh i, ul.news i { flex: none; width: 24px; } .fresh em, ul.news em { flex: none; width: 18px; opacity: .7; } .fresh :is(i, em) svg, ul.news :is(i, em) svg { display: block; width: 100%; height: auto; } ul.news i { width: 34px; } .fresh + h1 { margin-top: 20px; } .fresh .ib { flex: none; opacity: .75; }
+ul.news { margin-top: 14px; } ul.news li { border-top: 1px solid var(--line); } ul.news li:first-child { border-top: 0; } ul.news li > * { display: flex; align-items: center; gap: 16px; width: 100%; padding: 15px 0; text-align: left; } ul.news .t { flex: 1; min-width: 0; } ul.news b { display: block; font: 400 20px/1.25 var(--big); } ul.news .t > span { display: block; margin-top: 3px; font-size: 15.5px; line-height: 1.42; color: var(--soft); }
+.view.news .body { min-height: calc(100% - var(--sh)); isolation: isolate; } .view.news .body::before { content: ''; position: absolute; z-index: -1; inset: -34px 0 0; background: linear-gradient(transparent, rgba(10,13,17,.72) 52px); }
 .warn { color: #ffd9a3; font-weight: 500; font-size: 16px; }
 
 /* home */
@@ -2800,7 +2804,8 @@ const Win = {
   one() { if (!this.wide) return; this.wide = false; this.call('show', this.want.show); },
   show(n) { if (this.wide) { this.call('hush'); this.want.show = n; this.one(); return; } if (this.want.show === n) return; this.want.show = n; this.call('show', n); },
   focus(p) { if (this.wide) { this.call('hush'); this.one(); } if (this.want.focus === p) return; this.want.focus = p; if (p) this.want.show = isRel(p) ? 'people' : 'me'; this.call('focus', p); },
-  set(l, animate) { if (ALL.every(a => (l[a] || 0) === (this.want.levels[a] || 0)) && !animate) return; this.want.levels = { ...l }; this.call('set', l, { animate: !!animate }); },
+  dawn: false,                                     // the app was just unlocked: the light comes into the dark window from the cross outward, instead of being there at once
+  set(l, animate) { if (this.dawn) { this.dawn = false; animate = true; } if (ALL.every(a => (l[a] || 0) === (this.want.levels[a] || 0)) && !animate) return; this.want.levels = { ...l }; this.call('set', l, { animate: !!animate }); },
   preview(p, n) { this.want.levels[p] = n; this.call('preview', p, n); },
   rest(on) { if (this.want.rest === on) return; this.want.rest = on; this.call('rest', on); },         // nothing to look at: the light may stand still
   awake() {                                        // back in front
@@ -2838,8 +2843,8 @@ function shard(id, n) {
 const VIEWS = {};
 const ui = { view: null, st: null, i: 0, side: 'me', range: '3m', who: {}, setup: null, edit: null, played: false, seen: {}, scrolls: {}, hist: true, stack: [], booted: false };
 const SPLIT = matchMedia('(orientation: landscape) and (max-height: 540px)');
-const HASH = { home: 'home', jot: 'home', growth: 'growth', area: 'growth', goal: 'growth', entry: 'growth', walk: 'growth', yours: 'yours', photo: 'yours', password: 'yours' };
-const VERSION = 'Version 5, December 31, 2026';      // goes up with every version that goes live, and is the tag on GitHub (v5)
+const HASH = { home: 'home', jot: 'home', growth: 'growth', area: 'growth', goal: 'growth', entry: 'growth', walk: 'growth', yours: 'yours', photo: 'yours', password: 'yours', news: 'home' };
+const VERSION = 'Version 6, December 31, 2026';      // goes up with every version that goes live, and is the tag on GitHub (v6)
 const TABBED = ['home', 'growth', 'area', 'entry', 'yours'];
 
 function guard(st) {
@@ -2854,6 +2859,7 @@ function guard(st) {
   if (st.view === 'goal' && !(ALL.includes(st.id) && goalNow(st.id))) return { view: 'area', id: st.id };
   if (st.view === 'jot' && !jotFor().length) return { view: 'home' };
   if (st.view === 'walk' && !Walk.can()) return { view: 'growth' };
+  if (st.view === 'news' && example()) return { view: 'home' };
   if (st.view === 'photo' && !canPhoto()) return { view: 'yours' };
   if (st.view === 'password' && (example() || !Safe.can() || (st.why === 'new') === Safe.on)) return { view: 'yours' };
   if (!VIEWS[st.view]) return { view: 'home' };
@@ -3149,7 +3155,7 @@ VIEWS.setup = st => {
       if (b.names.some(n => !n.trim())) { go('setup', { step: 1 }, { replace: true }); return; }
       state.settings = tidySettings({ appName: 'With All', firstName: b.firstName.trim(), rhythm: b.rhythm, updated: stamp(), rels: RELS.map((id, i) => ({ id, name: b.names[i].trim() })), questions: {} });
       if (store.link === 'asking' || store.link === 'lost') store.note({ guess: state.settings.updated });      // older settings from the account still go first
-      save(); ui.setup = null; store.note({ setup: null }); ui.side = 'me'; Win.set(levelsNow(), true); if (then === 'password') { go('home', {}, { replace: true }); go('password', { why: 'new' }); } else if (then) beginCheckin(true); else go('home', {}, { replace: true });
+      save(); ui.setup = null; store.note({ setup: null, news: NEWS }); ui.side = 'me'; Win.set(levelsNow(), true); if (then === 'password') { go('home', {}, { replace: true }); go('password', { why: 'new' }); } else if (then) beginCheckin(true); else go('home', {}, { replace: true });
     };
     body = [h('h1', {}, 'How often would you like to check in?'), h('p', { class: 'soft mt8' }, 'The first time takes about fifteen quiet minutes. You can stop halfway and finish later.'),
       h('div', { class: 'mt16' }, choice([['week', 'Every week'], ['2weeks', 'Every two weeks'], ['month', 'Every month']], b.rhythm, k => { b.rhythm = k; noteSetup(); }, { class: 'opts', 'aria-label': 'How often' })),
@@ -3258,6 +3264,28 @@ function tickRow(c, id, opt) {
   const words = [h('span', { class: 'p wrap' }, a.plan), opt && opt.plain ? null : h('small', {}, nameOf(id, a))];
   return colored(id, add(li, [t, h('div', { class: 't' }, opt && opt.plain ? words : h('button', { type: 'button', onclick: () => { const g = goalNow(id); go(g && g.c.id === c.id ? 'goal' : 'area', { id }); } }, words))]));
 }
+/* What came with the last version. Somebody who has the app already hears of it once, in one line at home; after that it stands at the end of Make it yours. NEWS goes up when the list is a new one. */
+const NEWS = 5;
+const newsOf = () => {
+  const asks = RELS.find(id => asksOf(id, 0)), goalless = !jotFor().length;
+  return [
+    ['soul', 'Write something down for next time', 'A few words in the middle of the week. You see them again at your next check-in.', goalless ? null : () => go('jot')],
+    ['r2', 'A question to ask', 'Each of your four relationships has one on its page, and another one whenever you want.', asks ? () => { go('area', { id: asks }); setTimeout(() => { const e = $('.askit', ui.view.el); if (e) e.scrollIntoView({ block: 'center', behavior: smooth() }); }, 450); } : null],
+    ['strength', 'Just the numbers', 'Short on time? The first page of a check-in now lets you give eight numbers and nothing else.', null],
+    ['heart', 'Not sure how to begin?', 'Tap that under an empty box, and finish a sentence that is already begun.', null],
+    canPhoto() ? ['r3', 'A picture for your lock screen', 'Your window behind the clock, with one of your goals on it if you like.', () => go('photo')] : null,
+    Safe.can() && !Safe.on ? ['mind', 'A password', 'It locks what you wrote here. You choose it, and you can do without one.', () => go('password', { why: 'new' })] : null
+  ].filter(Boolean);
+};
+function newsLine() {
+  if (example() || !latest() || num(store.notes.news) >= NEWS) return null;
+  const e = h('div', { class: 'fresh' }, h('button', { type: 'button', class: 'to', onclick: () => go('news') }, h('i', {}, shard('soul', 10)), h('span', {}, 'A few things are new'), h('em', {}, icon('next'))), h('button', { type: 'button', class: 'ib', 'aria-label': 'Not now', onclick: () => { store.note({ news: NEWS }); e.remove(); toast('You find it at the end of Make it yours.'); } }, icon('close'))); return e;
+}
+VIEWS.news = () => {
+  const v = screen({ top: [ib('back', 'Back', () => back('home'))], compact: 76, sh: 'calc(56px + clamp(80px, min(var(--H) * .26, var(--H) - 500px), 250px))', body: [h('h1', {}, 'What is new'), h('p', { class: 'soft mt8' }, 'Take what helps you, and leave the rest.'),
+    h('ul', { class: 'news' }, newsOf().map(([id, t, say, fn]) => { const in1 = [h('i', {}, shard(id, 10)), h('span', { class: 't' }, h('b', {}, t), h('span', {}, nb(say))), fn ? h('em', {}, icon('next')) : null]; return h('li', {}, fn ? h('button', { type: 'button', onclick: fn }, in1) : h('div', {}, in1)); }))] });
+  v.slide = true; v.after = () => { Win.focus(null); Win.show(ui.side); Win.set(levelsNow()); if (num(store.notes.news) < NEWS) store.note({ news: NEWS }); }; return v;
+};
 VIEWS.home = () => {
   const last = latest(), d = !example() && worth(state.draft) ? state.draft : null, nm = state.settings.firstName.trim(), isToday = last && sameDay(last.at, Date.now());
   const lv = levelsNow(); if (d) for (const [id, a] of Object.entries(scored(d))) if (mineNow(id, a)) lv[id] = a.score;             // half a check-in already shows its light
@@ -3288,11 +3316,11 @@ VIEWS.home = () => {
   const fixing = live().find(waiting), E = fixing && waiting(fixing);         // a correction that was cut off
   const spot = h('div', { class: 'keep-spot' }), until = ahead === 1 ? 'tomorrow' : fmt(calm ? due() : 0, ahead < 7 ? { weekday: 'long' } : { month: 'long', day: 'numeric' });
   const cut = fixing ? h('div', { class: 'pick mt24' }, h('p', {}, E.goal ? 'You were changing a goal. Your words are still here.' : `You were correcting ${longDate(fixing.at)}. Your changes are still here.`), h('div', { class: 'mt12' }, btn('Go back to it', () => { const g = E.goal && goalNow(E.goal), on = g && g.c.id === E.id; ui.edit = copy(E); if (!on) delete ui.edit.goal; go(on ? 'goal' : 'entry', { id: on ? E.goal : E.id }); }, 'quiet small'))) : null;
-  const seg = sideSwitch(() => sides(true));
+  const seg = sideSwitch(() => sides(true)), fresh = d || fixing ? null : newsLine();
   const v = screen({
     cls: 'big', top: [nameplate('span', 'name', state.settings.appName)], stage: corners, compact: 84, sh: 'calc(56px + clamp(230px, var(--H) * .465, 470px))',
-    body: calm ? [seg, spot, h('h1', {}, 'Your goals until ' + until), goals, jotFor().length ? h('div', { class: 'mt12' }, jotLink()) : null, h('p', { class: 'soft mt24' }, nb(title)), h('div', { class: 'mt12' }, acts), line, cut]
-      : [seg, h('h1', {}, nb(title)), say ? h('p', { class: 'soft mt8' }, say) : null, h('div', { class: 'mt16' }, acts), spot, line, cut,
+    body: calm ? [seg, spot, fresh, h('h1', {}, 'Your goals until ' + until), goals, jotFor().length ? h('div', { class: 'mt12' }, jotLink()) : null, h('p', { class: 'soft mt24' }, nb(title)), h('div', { class: 'mt12' }, acts), line, cut]
+      : [seg, h('h1', {}, nb(title)), say ? h('p', { class: 'soft mt8' }, say) : null, h('div', { class: 'mt16' }, acts), spot, fresh, line, cut,
       d || away ? null : any ? [h('h2', { class: 'mt36' }, 'What you said you’d do'), goals]
         : last ? h('p', { class: 'soft mt24' }, isToday ? 'You left the goals empty today. That is fine. You can still add one with “Change today’s answers”.' : 'You left the goals empty last time. That is fine. The next check-in is another chance to choose one.')
           : h('p', { class: 'soft mt24' }, 'Each number you choose lights that many pieces of glass. After the first check-in, your goals show up here.'),
@@ -4322,7 +4350,7 @@ VIEWS.yours = () => {
     set('The window on this phone', null, windowBox()),
     set('Example', 'See how the app looks after eight check-ins. Your own entries stay as they are.', btn('Look at the example', () => { enterExample(); ui.side = 'me'; go('home'); Win.set(levelsNow(), true); }, 'quiet')),
     set('Start over', null, h('div', { class: 'mt12' }, danger)));
-  body.push(h('p', { class: 'faint mt36' }, 'Bible verses are from the World English Bible, which anyone may use freely. It says Yahweh where many Bibles say the LORD.'), h('p', { class: 'faint mt8' }, VERSION));
+  body.push(h('p', { class: 'faint mt36' }, 'Bible verses are from the World English Bible, which anyone may use freely. It says Yahweh where many Bibles say the LORD.'), h('p', { class: 'faint mt8' }, VERSION), example() ? null : h('div', {}, link('What is new', () => go('news'))));
   const v = screen({ cls: 'corner-slot', top: [h('span', { class: 'name', 'data-show': '', 'aria-hidden': 'true' }, 'Make it yours')], compact: 42, sh: '162px', stage: h('div', { class: 'hd', 'data-fade': '' }, h('h1', {}, 'Make it yours'), h('p', {}, example() ? 'Try things out. Nothing here is saved.' : 'Changes save by themselves')), body });
   v.after = () => { Win.focus(null); Win.show(ui.side); Win.set(levelsNow()); }; headRoom(v, 162); return v;
 };
@@ -4349,7 +4377,7 @@ function passForm(fields, label, busy, fn) {
 }
 const NOTIT = 'That is not the password. Try again.';
 VIEWS.lock = () => {
-  const box = h('div', {}), put = (...k) => { box.replaceChildren(...add(h('div', {}), k).childNodes); }, inside = () => { ui.gate = false; begin(); };
+  const box = h('div', {}), put = (...k) => { box.replaceChildren(...add(h('div', {}), k).childNodes); }, inside = () => { ui.gate = false; Win.dawn = !REDUCED.matches; begin(); };
   const ask = () => { const p = passField('pw', 'Your password', 'current-password', { enterkeyhint: 'go' }); put(h('h1', {}, 'Welcome back'), passForm([p], 'Open', 'Opening…', async () => { if (await Safe.enter(p.e.value)) { inside(); return; } p.e.select(); return p.e.value ? NOTIT : 'Type your password first.'; }), h('div', { class: 'mt12' }, link('I forgot my password', lost))); };
   const lost = () => {
     const c = passField('spare', 'Your recovery code', 'off', { enterkeyhint: 'go' }), over = h('div', { class: 'mt12' }); c.e.type = 'text'; $('.see', c.el).remove(); c.e.setAttribute('autocapitalize', 'characters'); c.e.placeholder = 'XXXX-XXXX-XXXX';
