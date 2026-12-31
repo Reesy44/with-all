@@ -113,14 +113,22 @@ a { color: inherit; }
 .seg button { flex: 1; min-height: 44px; display: flex; gap: 8px; align-items: center; justify-content: center; border-radius: 10px; font-weight: 600; font-size: 16px; color: var(--faint); transition: color .25s, background .25s; padding: 4px 8px; text-align: center; line-height: 1.2; }
 .seg button svg { width: 18px; height: 22px; flex: none; }
 .seg button[aria-pressed=true], .seg button[aria-checked=true] { background: rgba(244,243,239,.15); color: var(--plaster); }
+.jot .body { min-height: calc(100% - var(--sh)); display: flex; flex-direction: column; isolation: isolate; } .jot .bar { margin-top: auto; } .jot .slot { inset: 50px 24px 46px; } .jot .body::before { content: ''; position: absolute; z-index: -1; inset: -34px 0 0; background: linear-gradient(transparent, rgba(10,13,17,.62) 58px, rgba(10,13,17,.5)); pointer-events: none; }
+.about { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .about button { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 8px 14px; border-radius: 13px; background: rgba(8,10,12,.5); box-shadow: inset 0 0 0 1px rgba(244,243,239,.12); color: var(--soft); font-weight: 600; font-size: 16px; line-height: 1.2; text-align: left; overflow-wrap: anywhere; transition: background .2s, box-shadow .2s, color .2s; }
+.about button::before { content: ''; flex: none; width: 13px; height: 18px; border-radius: 3px; background: var(--c); opacity: .5; transition: opacity .2s; } .about button[aria-checked=true] { color: var(--plaster); background: rgba(244,243,239,.13); box-shadow: inset 0 0 0 2px var(--ct); } .about button[aria-checked=true]::before { opacity: 1; box-shadow: 0 0 14px var(--c); }
+:is(.part, .item) .hint.since { white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; color: var(--plaster); } .hint.since b { font-weight: 600; color: var(--ct); }
+.photo .body { min-height: calc(100% - var(--sh)); display: flex; flex-direction: column; isolation: isolate; } .photo .bar { margin-top: auto; } .photo .body::before { content: ''; position: absolute; z-index: -1; inset: -34px 0 0; background: linear-gradient(transparent, rgba(10,13,17,.72) 52px, rgba(10,13,17,.56)); pointer-events: none; }
+.snap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin-top: 20px; } .snap .seg { flex-direction: column; } .snap .seg + .seg { margin-top: 16px; } .snap .seg button { flex: none; min-height: 48px; } .snap .seg button svg { height: 20px; }
+.front { position: relative; width: min(46vw, 240px, calc(var(--H) * .5 * var(--w) / var(--h))); aspect-ratio: var(--w) / var(--h); border-radius: 24px; overflow: hidden; background: #14171b; box-shadow: 0 0 0 1px rgba(244,243,239,.2), 0 0 0 6px #0b0d10, 0 0 0 7px rgba(244,243,239,.16), 0 18px 40px rgba(0,0,0,.5); margin: 7px 0 7px 7px; }
+.front .sheet { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .front .glass { position: absolute; inset: 0; } .front .motto { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--big); color: #f4f3ef; text-shadow: 0 0 14px rgba(0,0,0,.75); white-space: nowrap; } .front .clock { position: absolute; left: 0; right: 0; top: 8.5%; text-align: center; color: #f4f3ef; } .front .clock span { display: block; font-size: 21px; font-weight: 600; } .front .clock b { display: block; font-size: 88px; font-weight: 600; line-height: 1.08; letter-spacing: -.01em; }
 .seg.low button { min-height: 44px; font-size: 15px; padding: 4px 2px; }
 .nb { white-space: nowrap; }
 
 /* fields */
 label, .lab { display: block; font-weight: 600; font-size: 16px; }
-input[type=text], textarea { width: 100%; font-size: 17px; line-height: 1.5; padding: 13px 15px; border-radius: 13px; border: 1px solid rgba(244,243,239,.2); background: rgba(6,8,10,.36); outline: none; transition: border-color .2s, box-shadow .2s; -webkit-appearance: none; appearance: none; }
+input[type=text], input[type=password], textarea { width: 100%; font-size: 17px; line-height: 1.5; padding: 13px 15px; border-radius: 13px; border: 1px solid rgba(244,243,239,.2); background: rgba(6,8,10,.36); outline: none; transition: border-color .2s, box-shadow .2s; -webkit-appearance: none; appearance: none; }
 textarea { display: block; resize: none; min-height: 100px; field-sizing: content; max-height: 420px; overflow-y: auto; }
-input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ct) 26%, transparent); }
+input[type=text]:focus, input[type=password]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ct) 26%, transparent); }
 ::placeholder { color: #8f9496; opacity: 1; }
 
 /* example bar, tabs, toast */
@@ -163,6 +171,11 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
 .opts button::before { content: ''; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--faint); flex: none; transition: box-shadow .2s; }
 .opts button[aria-checked=true] { background: rgba(244,243,239,.15); box-shadow: inset 0 0 0 1.5px var(--plaster); }
 .opts button[aria-checked=true]::before { box-shadow: inset 0 0 0 7px var(--plaster); }
+#veil { position: fixed; inset: 0; z-index: 90; display: none; background: #0b0d11; } .veiled #veil { display: block; }          /* while the app is away, when it has a password */
+.pass { margin-top: 18px; } .pass label { margin-bottom: 7px; } .pass > div { position: relative; } .pass input { padding-right: 76px; } .pass .see { position: absolute; right: 1px; top: 1px; bottom: 1px; min-width: 66px; padding: 0 14px; font-size: 15px; font-weight: 600; color: var(--soft); }
+.code { margin: 20px 0 14px; padding: 20px 10px; border: 1px solid rgba(244,243,239,.24); border-radius: 15px; background: rgba(6,8,10,.42); text-align: center; font-size: clamp(22px, 7.2vw, 30px); font-weight: 600; letter-spacing: .05em; white-space: nowrap; -webkit-user-select: all; user-select: all; }
+.lock .body, .password .body { min-height: calc(100% - var(--sh)); isolation: isolate; } .lock .body::before, .password .body::before { content: ''; position: absolute; z-index: -1; inset: -34px 0 0; background: linear-gradient(transparent, rgba(10,13,17,.72) 52px); }
+.lock .warn, .password .warn { min-height: 24px; margin: 12px 0 14px; } .rows3 { display: grid; gap: 10px; margin-top: 14px; } .rows3 .btn { margin: 0; }
 .warn { color: #ffd9a3; font-weight: 500; font-size: 16px; }
 
 /* home */
@@ -239,6 +252,7 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
 .setup .slot, .bridge .slot, .done .slot { inset: 58px 24px 42px; } .done .slot, .pray .slot { inset: 48px 10px 46px; } .bridge .people .slot, .done .people .slot, .pray .people .slot { inset: 20% 14% 18.5%; } .first .slot, .restore .slot { inset: 22px 10px 48px; }
 .bridge .body { text-align: center; } .bridge p { text-wrap: balance; } .bridge h1 { font-size: 32px; margin-bottom: 12px; } .bridge .verse { font-size: 20px; } .pw { font-weight: 600; color: var(--ct); } .namelist { display: grid; gap: 6px; } .namelist li { color: var(--ct); }
 .two, .three { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .two { -webkit-line-clamp: 2; }
+.askit { margin-top: 14px; padding: 20px 20px 8px; border-radius: 15px; background: rgba(6,8,10,.32); box-shadow: inset 0 0 0 1px rgba(244,243,239,.1); } .askit .say { font: 400 25px/1.34 var(--big); color: var(--ct); text-wrap: pretty; min-height: 2.68em; } .askit .say.new { animation: fade .4s ease both; } .askit .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin-top: 8px; }
 .verse { font: 400 22px/1.4 var(--big); text-wrap: pretty; } .verse cite { display: block; font: 500 15px/1.4 var(--text); color: var(--faint); margin-top: 8px; }
 
 /* rows of areas */
@@ -290,7 +304,7 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
 /* one past check-in, settings */
 .item { padding: 20px 0; border-top: 1px solid var(--line); } .item:first-child { border-top: 0; padding-top: 6px; }
 .item .hdr { display: flex; align-items: center; gap: 14px; } .item .hdr .n { flex: 1; font: 400 22px/1.2 var(--big); overflow-wrap: anywhere; } .item .hdr .v { font: 400 40px/1 var(--big); } .item .hdr .w { display: block; font: 600 15px/1.3 var(--text); color: var(--ct); margin-top: 2px; }
-.item textarea { margin-top: 8px; min-height: 92px; }
+.item textarea { margin-top: 8px; min-height: 92px; } .quick .item { padding: 13px 0 9px; } .quick .item:first-child { padding-top: 6px; } .quick .item .ruler { margin-top: 10px; } .quick .item .more { min-height: 40px; } .quick .item .hint { color: var(--soft); font-size: 16px; margin-top: 8px; } .quick .item .care { margin: 4px 0 10px; } .quick .bar .btn:disabled { opacity: .45; } .short { margin-top: 6px; }
 .set { padding: 26px 0; border-top: 1px solid var(--line); } .set:first-child { border-top: 0; padding-top: 4px; }
 .set > h2 { margin-bottom: 4px; } .set > p { color: var(--soft); font-size: 16px; margin-bottom: 14px; }
 .set .f { margin-top: 16px; } .set .f label { margin-bottom: 7px; }
@@ -307,7 +321,7 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
   .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 -14px; background: linear-gradient(to top, #0d1013 0, #0d1013 calc(100% - 34px), rgba(13,16,19,.8) calc(100% - 20px), transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent); }
 }
 @media (min-width: 600px) { #exbar { border-radius: 0 0 14px 14px; } }
-@media (pointer: fine) { .tip { display: none; } }          /* a phone's keyboard has a microphone, a computer's does not */
+@media (pointer: fine) { .tip, .talk { display: none; } }          /* a phone's keyboard has a microphone, a computer's does not */
 @media (min-width: 700px) { .mini::before { background: linear-gradient(to right, transparent, rgba(13,16,19,.8) 14%, rgba(13,16,19,.5) 28%, transparent 42%, transparent 72%, rgba(13,16,19,.6) 90%, transparent); }
   #flood { left: calc(50% - 330px); right: calc(50% - 330px); -webkit-mask-image: linear-gradient(to right, transparent, #000 90px, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(to right, transparent, #000 90px, #000 calc(100% - 90px), transparent); } }
 @media (max-width: 345px) { #tabs { padding-left: 2px; padding-right: 2px; } #tabs button { font-size: 12px; letter-spacing: -.01em; white-space: nowrap; } .head output span { white-space: normal; max-width: 112px; margin-left: auto; text-align: right; text-wrap: balance; } }
@@ -375,6 +389,7 @@ input[type=text]:focus, textarea:focus { border-color: var(--ct); box-shadow: 0 
 <body>
 <div id="room" aria-hidden="true"></div>
 <div id="flood" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
 <div id="app">
   <div id="exbar" role="region" aria-label="Example" hidden></div>
   <main id="views"></main>
@@ -745,7 +760,33 @@ const CONTENT = {
   "next": "Next",
   "end": "Amen"
  },
- "goalHint": "And what will you do to get there? One small step is enough.",
+ "starts": {
+  "heart": ["What weighed on me was", "What lifted me was", "Most days I felt"],
+  "soul": ["Praying has been", "What got in the way was", "I noticed God when"],
+  "mind": ["My thoughts kept going back to", "What tired my mind was", "Something good I took in was"],
+  "strength": ["My sleep was", "My body felt", "What gave me energy was"],
+  "lowHeart": ["What hurts most is", "Most days I felt", "What I need most is"],
+  "lowSoul": ["Praying has been", "What feels far away is", "What I need most is"],
+  "person": ["A good moment was", "What was hard between us was", "What I would like to say is"],
+  "group": ["A good moment was", "What was hard was", "Someone I keep thinking of is"],
+  "careful": ["What happened was", "How it left me feeling is", "What I need most is"]
+ },
+ "asks": {
+  "spouse": { "easy": ["What was the best part of your day?", "What is one thing I could take off your plate this week?", "What are you looking forward to right now?", "What would a really good Saturday look like for you?", "How can I pray for you this week?"],
+    "deep": ["What have you been carrying that I may not have noticed?", "When did you last feel really close to me?", "What is something we used to do that you miss?", "What is something you would love for us to try together?", "What did I do lately that made you feel loved?"] },
+  "kids": { "easy": ["What made you laugh this week?", "What are you looking forward to right now?", "Who have you been spending time with lately?", "What is something you know a lot about that I don’t?", "What would you do with a whole day together?"],
+    "deep": ["What was the hardest part of your week?", "What are you proud of right now?", "Is there anything you wish I understood better?", "What is a good memory you have of us?", "How can I pray for you this week?"] },
+  "parents": { "easy": ["What were you like when you were my age?", "What is a family story I have never heard?", "What are you thankful for these days?", "What has been on your mind lately?", "Who was good to you when you were growing up?"],
+    "deep": ["What has helped you most in hard times?", "What did you learn the hard way?", "What would you like a little more help with?", "What do you hope I remember?", "How can I pray for you this week?"] },
+  "person": { "easy": ["What was the best part of your week?", "What has been on your mind lately?", "What are you looking forward to right now?", "What good thing has happened since we last talked?", "What are you learning these days?"],
+    "deep": ["What has been harder than people know?", "What could I do that would really help right now?", "What is a good memory you have of us?", "What do you wish people asked you about?", "How can I pray for you this week?"] },
+  "church": { "easy": ["How was your week, really?", "What brought you here the first time?", "Who here has been good to you?", "What do you love doing that people here may not know about?", "How can I pray for you this week?"],
+    "deep": ["What has God been teaching you lately?", "What would help you feel more at home here?", "Who have you been missing here?", "What has been heavy for you lately?"] },
+  "outside": { "easy": ["What is keeping you busy these days?", "What is the best thing going on in your life right now?", "How did that thing you told me about turn out?", "What are you looking forward to right now?", "What is something you wish people knew about you?"],
+    "deep": ["What has been hard lately?", "What gives you hope when things are hard?", "Did you grow up with any kind of faith? What was that like?", "If you could ask God one question, what would it be?", "Is there anything I could pray about for you?"] },
+  "say": { "person": "Save it for a quiet moment together, and then just listen.", "church": "Ask one person there, and then just listen.", "outside": "Ask one of them, and then just listen." }
+},
+"goalHint": "And what will you do to get there? One small step is enough.",
  "scale": {
   "1": "Running on empty",
   "2": "Very hard",
@@ -830,6 +871,8 @@ const CONTENT = {
   "accountOnly": "Saved in your own Claude account. This browser is not keeping a copy.",
   "saving": "Saving to your Claude account…",
   "device": "Saved only on this phone or computer, where anyone who uses it could open it. If the browser’s data is cleared or the phone is lost, your answers are gone, so keep a backup copy.",
+  "deviceLocked": "Saved only on this phone or computer, and locked with your password. If the browser’s data is cleared or the phone is lost, your answers are gone, so keep a backup copy.",
+  "deviceLockedWeek": "Saved only on this phone or computer, and locked with your password. Clearing the browser can erase it, and some phones do that after a week without a visit, so keep a backup copy.",
   "deviceWeek": "Saved only on this phone or computer, where anyone who uses it could open it. Clearing the browser can erase it, and some phones do that after a week without a visit, so keep a backup copy.",
   "nowhere": "This browser is not letting the app save. Save a backup copy before you close this page.",
   "doneAccount": "Saved in your Claude account.",
@@ -1321,7 +1364,7 @@ const GLASS = {"me":{"size":[1000,1500],"center":[500,640],"frame":[[-16,760],[-
  *  counts only when it happens twice in a row, and only for an hour.
  *  tests/look.js lists every way a page can end and what it counts as.
  * ------------------------------------------------------------------ */
-const LOOKS = { OF: '5dd22551', WEEK: 6048e5, HOUR: 36e5, LATER: 6e5, AGAIN: 6e4, SLOW: 15e3, SOON: 4e3, YOUNG: 8e3, HEAVY: 2e4 };
+const LOOKS = { OF: '6338161c', WEEK: 6048e5, HOUR: 36e5, LATER: 6e5, AGAIN: 6e4, SLOW: 15e3, SOON: 4e3, YOUNG: 8e3, HEAVY: 2e4 };
 /* OF stands for this version of the windows, the build fills it in. start: when this page began. how: 'reload', 'navigate' or 'back_forward'. safari: Safari's engine, so every
    browser on an iPhone. mark: what the last page in this tab left behind. kept: what the phone remembers of this version. Gives back the level, and what to remember now. */
 function judge(start, how, safari, mark, kept) {
@@ -1586,12 +1629,12 @@ const PICTURES = {"made":"2026-10-14T21:00:00","light":{"withallTime":21,"withal
  *  It answers to the same functions as the 3D window.
  * ------------------------------------------------------------------ */
 const PRINTS = {};                                                 // the pictures of one window, unpacked. Asked for while the page still starts, so they are there when it needs them
-function prints(n) {
+function prints(n, own) {                                         // own: a set of its own, for a second window beside the first. Each lets go of its pictures when it has used them
   const one = src => new Promise((ok, no) => { const i = new Image(); let done = false; const end = () => { if (!done) { done = true; ok(i); } }; i.onload = () => { if (i.decode) i.decode().then(end, end); else end(); setTimeout(end, 1500); }; i.onerror = () => no(new Error('a picture could not be read')); i.src = src; });
-  return PRINTS[n] || (PRINTS[n] = Promise.all(['far', 'room', 'stone', 'glass', 'lit', 'light', 'candles', 'cells', 'base', 'tones'].map(k => one(PICTURES.src[n + '.' + k][0]).then(i => [k, i]))).then(Object.fromEntries));
+  const all = () => Promise.all(['far', 'room', 'stone', 'glass', 'lit', 'light', 'candles', 'cells', 'base', 'tones'].map(k => one(PICTURES.src[n + '.' + k][0]).then(i => [k, i]))).then(Object.fromEntries); return own ? all() : PRINTS[n] || (PRINTS[n] = all());
 }
 if (LOOK.n < 2 && PICTURES && !document.hidden) prints('me').catch(() => {});
-function createPictureWindow(host, { glass, colors, reduced, want, alone, come }) {      // alone: no 3D window is on its way. come: 2 the first time today, 1 later on the same day, nothing: it only fades in
+function createPictureWindow(host, { glass, colors, reduced, want, alone, come, dots }) {      // dots: how fine, for a picture to keep. alone: no 3D window is on its way. come: 2 the first time today, 1 later on the same day, nothing: it only fades in
   const D = PICTURES, E = D.church, NAMES = ['me', 'people'], CELL = D.cell, HALF = .5, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ease = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }, plain = { alpha: false }, small = { alpha: false, willReadFrequently: true }, wide = (b, i) => b[i + 2] - b[i];
   const cv = canvas(2, 2); let g = cv.getContext('2d', plain); if (!g) throw new Error('no canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
@@ -1639,7 +1682,7 @@ function createPictureWindow(host, { glass, colors, reduced, want, alone, come }
   function load(n) {
     const w = W[n]; if (w.load) return w.load;
     return w.load = (async () => {
-      const all = await prints(n); if (dead) return; delete PRINTS[n]; w.pics = all;
+      const all = await prints(n, !!dots); if (dead) return; if (!dots) delete PRINTS[n]; w.pics = all;
       const { nx, ny } = w.S, N = nx * ny, L = w.S.light, H = NOW, R = D.rule, let_go = k => { w.pics[k].src = 'data:,'; delete w.pics[k]; }, pull = k => { const i = w.pics[k], c = canvas(i.naturalWidth, i.naturalHeight), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; c.width = c.height = 0; let_go(k); return d; };
       // the light of now: how much darker every spot is than in the pictures, a small picture that is laid over them
       const t = pull('tones'), [tx, ty] = w.S.tone, far = w.S.far, tone = canvas(tx, ty), toneG = tone.getContext('2d', plain), O = toneG.createImageData(tx, ty), G = new Float32Array(tx * ty * 3), G2 = new Float32Array(tx * ty * 3), part = (i, k) => { const v = t[((i / tx | 0) * tx * 3 + k * tx + i % tx) * 4] / 255; return v * v * w.S.tones[k]; }, rim = [0, 0, 0]; let edge = 0;
@@ -1754,7 +1797,7 @@ function createPictureWindow(host, { glass, colors, reduced, want, alone, come }
   // ---------- where it stands: exactly where the 3D window stands ----------
   let region = { x: 0, y: 0, w: innerWidth, h: innerHeight * .5 }, which = 'me', focusId = null, pose = null, vel = null, tw = null, vw = 1, vh = 1, dpr = 1, last = null, at = 0, tilt = [0, 0], tiltTo = [0, 0], sweep = -1, hushed = false, veil = 1;
   let raf = 0, dead = false, stopped = false, drawn = false, told = 0; const KEYS = ['tx', 'ty', 'q', 'dc', 'vx', 'vy', 'rx', 'ry', 'fw', 'du'], need = n => Math.max(D.fit[n][2] / region.w, D.fit[n][3] / region.h), stats = { frames: 0, cost: 0, ms: 0 };
-  function size() { vw = host.clientWidth || innerWidth; vh = host.clientHeight || innerHeight; dpr = Math.min(devicePixelRatio || 1, 2.5, Math.sqrt(1.9e6 / (vw * vh))); const a = Math.max(1, Math.round(vw * dpr)), b = Math.max(1, Math.round(vh * dpr)); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; g.fillStyle = '#14171b'; g.fillRect(0, 0, a, b); } }
+  function size() { vw = host.clientWidth || innerWidth; vh = host.clientHeight || innerHeight; dpr = dots ? Math.min(dots, Math.sqrt(4.2e6 / (vw * vh))) : Math.min(devicePixelRatio || 1, 2.5, Math.sqrt(1.9e6 / (vw * vh))); const a = Math.max(1, Math.round(vw * dpr)), b = Math.max(1, Math.round(vh * dpr)); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; g.fillStyle = '#14171b'; g.fillRect(0, 0, a, b); } }
   let duo = false, close = false, parting = 0;                    // duo: both side by side. close: the round window has come nearer for that, and is on its way back
   const reach = () => Math.max(vw - region.x - region.w / 2, region.x + region.w / 2) * Math.max(need('me'), need('people'));
   function apart() { if (!duo && !close) place(Math.max(2600, reach() * 2.06)); }                                                      // the round window hangs to the right of the pointed one, always just out of sight
@@ -1970,7 +2013,7 @@ function createPictureWindow(host, { glass, colors, reduced, want, alone, come }
     pause() { stopped = true; if (raf) cancelAnimationFrame(raf); raf = 0; beat = 0; },
     resume() { stopped = false; for (const n of NAMES) W[n].dirty = 7; wake(); },      // a phone may have thrown the canvases away meanwhile: draw everything again
     stats: () => stats,
-    dispose() { dead = true; hear(false); if (raf) cancelAnimationFrame(raf); raf = 0; for (const n of NAMES) { const w = W[n]; for (const c of [w.map, w.face, w.glow, w.lamp, w.haze, w.comb, w.air, w.floor, w.tiles, w.sill && w.sill.c, ...Object.values(w.pics)]) if (c && c.getContext) c.width = c.height = 0; for (const k in w.pics) if (w.pics[k].src) w.pics[k].src = 'data:,'; w.pics = {}; w.T = null; delete PRINTS[n]; } mask.width = mask.height = porch.width = porch.height = 0; clearTimeout(quiet); cv.width = cv.height = 0; cv.remove(); }
+    dispose() { dead = true; hear(false); if (raf) cancelAnimationFrame(raf); raf = 0; for (const n of NAMES) { const w = W[n]; for (const c of [w.map, w.face, w.glow, w.lamp, w.haze, w.comb, w.air, w.floor, w.tiles, w.sill && w.sill.c, ...Object.values(w.pics)]) if (c && c.getContext) c.width = c.height = 0; for (const k in w.pics) if (w.pics[k].src) w.pics[k].src = 'data:,'; w.pics = {}; w.T = null; if (!dots) delete PRINTS[n]; } mask.width = mask.height = porch.width = porch.height = 0; clearTimeout(quiet); cv.width = cv.height = 0; cv.remove(); }
   };
 }
 /* ------------------------------------------------------------------ *
@@ -1982,7 +2025,7 @@ const AREAS = ['heart', 'soul', 'mind', 'strength'], RELS = ['r1', 'r2', 'r3', '
 const RHYTHMS = ['week', '2weeks', 'month'];
 const isRel = id => id[0] === 'r' && id.length === 2;
 const blank = () => ({ v: 1, settings: null, checkins: [], draft: null, plansDone: {} });
-const NOMARKS = { edits: null, setup: null, cal: 0, copied: 0, copiedN: 0, range: 0 };         // small marks that go when everything is erased
+const NOMARKS = { edits: null, jot: null, setup: null, cal: 0, copied: 0, copiedN: 0, range: 0 };         // small marks that go when everything is erased
 const str = (v, max) => typeof v === 'string' ? v.slice(0, max || 20000) : '';
 const num = v => typeof v === 'number' && isFinite(v) ? v : 0;
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -1993,6 +2036,7 @@ function tidyAnswer(a, id, draft) {
   a = obj(a); const n = Math.round(num(a.score)), score = n >= 1 && n <= 10 ? n : null;
   if (!score && !draft) return null;
   const out = { score, why: str(a.why), plan: str(a.plan), kept: ['yes', 'partly', 'no'].includes(a.kept) ? a.kept : null };
+  if (str(a.since).trim()) out.since = str(a.since);                     // what he wrote down between this check-in and the next. Not there at all when there is nothing.
   if (isRel(id)) out.name = str(a.name, 80);
   return out;
 }
@@ -2005,7 +2049,7 @@ function tidySettings(x) {
   if (!x || typeof x !== 'object' || !Array.isArray(x.rels)) return null;
   const q = obj(x.questions);
   return {
-    appName: str(x.appName, 40).trim() || 'With All', firstName: str(x.firstName, 40), rhythm: RHYTHMS.includes(x.rhythm) ? x.rhythm : 'week', updated: num(x.updated),
+    appName: 'With All', firstName: str(x.firstName, 40), rhythm: RHYTHMS.includes(x.rhythm) ? x.rhythm : 'week', updated: num(x.updated),
     rels: RELS.map((id, i) => ({ id, name: str(obj(x.rels.find(r => r && r.id === id) || x.rels[i]).name, 80).trim() || 'Relationship ' + (i + 1) })),
     questions: Object.fromEntries(AREAS.map(a => [a, str(q[a], 300)])),
     ...(num(x.from) > 0 ? { from: num(x.from) } : {})                 // the first day of a reminder, once one was set
@@ -2062,7 +2106,7 @@ function joinDraft(d, o, seen) {
 const lastStart = d => Math.max(d.startedAt, num(d.last));
 /* Two texts about the same thing, the older one first. Nothing is left out, and nothing is said twice. */
 const bothTexts = (x, y) => { const a = x.trim(), b = y.trim(); return !a || b.includes(a) ? y : !b || a.includes(b) ? x : x.trimStart() + '\n\n' + y.trimStart(); };          // the space at the end stays: somebody may be in the middle of typing
-const bothAnswers = (older, newer) => ({ ...newer, score: newer.score || older.score, why: bothTexts(older.why, newer.why), plan: bothTexts(older.plan, newer.plan), kept: newer.kept || older.kept || null });
+const bothAnswers = (older, newer) => ({ ...newer, score: newer.score || older.score, why: bothTexts(older.why, newer.why), plan: bothTexts(older.plan, newer.plan), kept: newer.kept || older.kept || null, ...(older.since || newer.since ? { since: bothTexts(older.since || '', newer.since || '') } : {}) });
 const alike = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 /* Both have an answer in this area: the newer number, and the words of both. True when `d` changed. */
 function mixArea(d, o, id) {
@@ -2099,6 +2143,109 @@ function shelve(o) {
   if (Object.keys(ans).length && !(had && JSON.stringify(tidyAnswers(had.answers)) === JSON.stringify(tidyAnswers(ans)))) setApart(newCheckin(at, ans), o.others || []);
 }
 
+/* ------------------------------------------------------------------ *
+ *  The password. Somebody who sets one gets everything that is saved on
+ *  this phone scrambled with a key of its own (ChaCha20-Poly1305, RFC 8439).
+ *  That key is kept twice beside it, once wrapped with the password and once
+ *  with a recovery code (PBKDF2, SHA-256). Neither of the two is kept.
+ *  The browser's own scrambling is slow to answer, and the last words are
+ *  written while the page is already going away, so this one answers at once.
+ *  tests/safe.js holds it against the one in Node.
+ *
+ *  With a password on, a thing called k is stored as k.sealed, and k.lock says
+ *  how it opens. A copy of the app without the key, opened before the password
+ *  was set, still writes in plain; whoever holds the key takes that in.
+ * ------------------------------------------------------------------ */
+const Safe = (() => {
+  const LOCK = KEY + '.lock', SHUT = '.sealed', KEEPS = [KEY, KEY + '.notes', KEY + '.unreadable'], ROUNDS = 600000, enc = new TextEncoder(), dec = new TextDecoder('utf-8', { fatal: true });
+  const b64 = b => { let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); }, un64 = t => { const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+  const some = n => crypto.getRandomValues(new Uint8Array(n)), words = b => new Uint32Array(b.slice().buffer);
+
+  function chacha(key, nonce, count, data) {
+    const s = new Uint32Array([0x61707865, 0x3320646e, 0x79622d32, 0x6b206574, ...words(key), count, ...words(nonce)]), x = new Uint32Array(16), b = new Uint8Array(x.buffer), out = new Uint8Array(data.length);
+    const q = (i, j, k, l) => { let a = x[i], c = x[j], e = x[k], g = x[l]; a = a + c | 0; g ^= a; g = g << 16 | g >>> 16; e = e + g | 0; c ^= e; c = c << 12 | c >>> 20; a = a + c | 0; g ^= a; g = g << 8 | g >>> 24; e = e + g | 0; c ^= e; c = c << 7 | c >>> 25; x[i] = a; x[j] = c; x[k] = e; x[l] = g; };
+    for (let at = 0; at < data.length; at += 64) {
+      x.set(s); for (let r = 0; r < 10; r++) { q(0, 4, 8, 12); q(1, 5, 9, 13); q(2, 6, 10, 14); q(3, 7, 11, 15); q(0, 5, 10, 15); q(1, 6, 11, 12); q(2, 7, 8, 13); q(3, 4, 9, 14); }
+      for (let i = 0; i < 16; i++) x[i] += s[i]; s[12]++;
+      for (let i = 0, n = Math.min(64, data.length - at); i < n; i++) out[at + i] = data[at + i] ^ b[i];
+    }
+    return out;
+  }
+  function poly(key, m) {                          // m is whole blocks of 16. Numbers of 130 bits, in ten pieces of 13
+    const cut = (b, at, top) => { const v = [], g = i => i < 16 ? b[at + i] : top; for (let i = 0; i < 10; i++) { const n = 13 * i, k = n >> 3; v.push((g(k) | g(k + 1) << 8 | (k + 2 > 16 ? 0 : g(k + 2)) << 16) >>> (n & 7) & 8191); } return v; };
+    const c = key.slice(0, 16); for (const i of [3, 7, 11, 15]) c[i] &= 15; for (const i of [4, 8, 12]) c[i] &= 252;
+    const r = cut(c, 0, 0), h = new Float64Array(10), t = new Float64Array(10), big = b => { let n = 0n; for (let i = 15; i >= 0; i--) n = n << 8n | BigInt(b[i]); return n; };
+    for (let at = 0; at < m.length; at += 16) {
+      const p = cut(m, at, 1); for (let i = 0; i < 10; i++) h[i] += p[i];
+      let over = 0; for (let i = 0; i < 10; i++) { let d = over; for (let j = 0; j < 10; j++) d += h[j] * (j <= i ? r[i - j] : 5 * r[i + 10 - j]); over = Math.floor(d / 8192); t[i] = d - over * 8192; }
+      over = over * 5 + t[0]; const up = Math.floor(over / 8192); t[0] = over - up * 8192; t[1] += up; h.set(t);
+    }
+    let n = 0n; for (let i = 9; i >= 0; i--) n = (n << 13n) + BigInt(h[i]); n = (n % ((1n << 130n) - 5n) + big(key.subarray(16, 32))) & ((1n << 128n) - 1n);
+    const out = new Uint8Array(16); for (let i = 0; i < 16; i++) { out[i] = Number(n & 255n); n >>= 8n; } return out;
+  }
+  const mac = (key, nonce, body) => { const n = Math.ceil(body.length / 16) * 16, m = new Uint8Array(n + 16); m.set(body); new DataView(m.buffer).setUint32(n + 8, body.length, true); return poly(chacha(key, nonce, 0, new Uint8Array(32)), m); };
+  const shut = (key, bytes, nonce = some(12)) => { const body = chacha(key, nonce, 1, bytes), out = new Uint8Array(12 + body.length + 16); out.set(nonce); out.set(body, 12); out.set(mac(key, nonce, body), 12 + body.length); return out; };
+  const open = (key, all) => {                     // throws when it is the wrong key, or when a single letter was changed
+    if (all.length < 28) throw new Error('short'); const nonce = all.subarray(0, 12), body = all.subarray(12, all.length - 16), tag = all.subarray(all.length - 16), own = mac(key, nonce, body); let off = 0;
+    for (let i = 0; i < 16; i++) off |= tag[i] ^ own[i]; if (off) throw new Error('not this key'); return chacha(key, nonce, 1, body);
+  };
+  const seal = (key, text) => 's1:' + b64(shut(key, enc.encode(text))), unseal = (key, t) => { if (!/^s1:/.test(t)) throw new Error('not sealed'); return dec.decode(open(key, un64(t.slice(3)))); };
+  const stretch = async (text, salt, rounds) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, await crypto.subtle.importKey('raw', enc.encode(text), 'PBKDF2', false, ['deriveBits']), 256));
+  /* Phones add a blank after a word, and write some letters in two ways. A code may be typed small, without its lines, and with O for zero. */
+  const plain = t => String(t).normalize('NFKC').trim(), code = t => String(t).toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[^0-9A-Z]/g, '');
+
+  const ls = () => localStorage; let key = null, id = '', last = {};
+  const info = () => { let t = null; try { t = ls().getItem(LOCK); } catch (e) {} if (!t) return null; try { return obj(JSON.parse(t)); } catch (e) { return {}; } };
+  const wrap = async (inner, name, pass, spare, rounds = ROUNDS) => { const a = some(16), b = some(16), [p, c] = await Promise.all([stretch(plain(pass), a, rounds), stretch(code(spare), b, rounds)]); return { v: 1, id: name, rounds, salt: b64(a), pass: b64(shut(p, inner)), salt2: b64(b), code: b64(shut(c, inner)) }; };
+  const fit = async (text, spare) => { const L = info(); if (!L) return null; try { return { key: open(await stretch(spare ? code(text) : plain(text), un64(spare ? L.salt2 : L.salt), num(L.rounds)), un64(spare ? L.code : L.pass)), id: L.id, L }; } catch (e) { return null; } };
+  const wipe = end => { for (const k of KEEPS) try { ls().removeItem(k + end); } catch (e) {} };
+  return {
+    ROUNDS, seal, unseal, shutBytes: shut, plain,
+    can: () => !!(window.crypto && crypto.subtle && crypto.getRandomValues) && !FRAMED && !(window.claude && window.claude.use),
+    get on() { return !!key; },
+    shut: () => !key && !!info(),                  // there is a password, and nobody has given it yet
+    code() { const A = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', t = [...some(12)].map(n => A[n & 31]).join(''); return t.replace(/(.{4})(?=.)/g, '$1-'); },
+
+    raw: k => ls().getItem(k + (key ? SHUT : '')),
+    text(k, raw) { if (!key || raw == null) return raw; const m = last[k]; if (m && m.raw === raw) return m.text; const text = unseal(key, raw); last[k] = { raw, text }; return text; },
+    get(k) { return this.text(k, this.raw(k)); },
+    set(k, text) { if (!key) { ls().setItem(k, text); return; } const raw = seal(key, text); ls().setItem(k + SHUT, raw); last[k] = { raw, text }; },
+    drop(k) { ls().removeItem(k + (key ? SHUT : '')); delete last[k]; },
+    has: k => ls().getItem(k) !== null || ls().getItem(k + SHUT) !== null,
+    at: k => k + (key ? SHUT : ''),
+
+    /* What a copy without the key has written down. Not while the password is being taken away: then the plain words are the ones to stay. */
+    loose(k) { if (!key) return null; const L = info(); return L && L.id === id && !L.off ? ls().getItem(k) : null; },
+    sweep: () => wipe(''),
+
+    /* 'shut': a password was set in another copy of the app, or a new one after ours was gone. 'open': it was taken away there. */
+    moved() { const L = info(); return !key ? (L ? 'shut' : '') : !L ? 'open' : L.id !== id ? 'shut' : ''; },
+    let() { key = null; id = ''; last = {}; },
+
+    async enter(text, spare) {                     // true when it was the right one
+      const f = await fit(text, spare); if (!f) return false; key = f.key; id = f.id; last = {};
+      if (f.L.off) { delete f.L.off; try { ls().setItem(LOCK, JSON.stringify(f.L)); } catch (e) {} }       // the app was closed while the password was being taken away: it stays
+      return true;
+    },
+    check: async text => !!await fit(text),
+    /* First everything is written down scrambled and read again, then the lock, and only then the plain words go. Closed in between, nothing is lost. */
+    async start(pass, spare) {
+      const k = some(32), n = b64(some(9)), L = await wrap(k, n, pass, spare); if (key || info()) return false; key = k; id = n; last = {};
+      try { for (const p of KEEPS) { const t = ls().getItem(p); if (t === null) ls().removeItem(p + SHUT); else { ls().setItem(p + SHUT, seal(k, t)); if (unseal(k, ls().getItem(p + SHUT)) !== t) throw 0; } } ls().setItem(LOCK, JSON.stringify(L)); if (!info() || info().id !== n) throw 0; }
+      catch (e) { try { ls().removeItem(LOCK); } catch (x) {} this.let(); wipe(SHUT); return false; }
+      wipe(''); return true;
+    },
+    async change(pass, spare) { if (!key) return false; const L = await wrap(key, id, pass, spare), was = info(); if (!was || was.id !== id) return false; try { ls().setItem(LOCK, JSON.stringify(L)); return true; } catch (e) { return false; } },
+    stop() {
+      const L = info(); if (!key || !L || L.id !== id) return false; const done = [];
+      try { ls().setItem(LOCK, JSON.stringify({ ...L, off: 1 })); for (const p of KEEPS) { const raw = ls().getItem(p + SHUT); if (raw === null) continue; const t = unseal(key, raw); done.push(p); ls().setItem(p, t); if (ls().getItem(p) !== t) throw 0; } }
+      catch (e) { for (const p of done) try { ls().removeItem(p); } catch (x) {} try { ls().setItem(LOCK, JSON.stringify(L)); } catch (x) {} return false; }
+      ls().removeItem(LOCK); this.let(); wipe(SHUT); return true;
+    },
+    forget() { try { ls().removeItem(LOCK); } catch (e) {} this.let(); wipe(SHUT); wipe(''); }
+  };
+})();
+
 const store = {
   local: true, told: false,   // local turns false when this browser refuses to save
   link: 'none',           // the account: 'none', 'asking' until it answers, 'on' once it has, 'lost' when it cannot be read
@@ -2110,14 +2257,18 @@ const store = {
   onmerge: () => {}, onjoin: () => {}, onkept: () => {}, ontrouble: () => {}, typing: () => false,
   get erased() { return num(this.notes.erased); },      // everything from this moment or before is gone for good
 
-  peek() { if (!this.stuck) try { this.notes = obj(JSON.parse(localStorage.getItem(KEY + '.notes'))); } catch (e) {} },
+  onlock: () => false,     // looks whether the password was set, changed or taken away in another copy. True: this page is on its way out and must not write any more
+  peek() { if (!this.stuck) try { this.notes = obj(JSON.parse(Safe.get(KEY + '.notes'))); } catch (e) {} },
   note(o) {
-    Object.assign(this.notes, o); for (const k in this.notes) if (!this.notes[k]) delete this.notes[k];
-    try { if (Object.keys(this.notes).length) localStorage.setItem(KEY + '.notes', JSON.stringify(this.notes)); else localStorage.removeItem(KEY + '.notes'); this.stuck = false; } catch (e) { this.stuck = true; }
+    Object.assign(this.notes, o); for (const k in this.notes) if (!this.notes[k]) delete this.notes[k]; if (this.onlock()) return;
+    try { if (Object.keys(this.notes).length) Safe.set(KEY + '.notes', JSON.stringify(this.notes)); else Safe.drop(KEY + '.notes'); this.stuck = false; } catch (e) { this.stuck = true; }
   },
   read() {
-    let raw; try { raw = localStorage.getItem(KEY); } catch (e) { this.local = false; return null; }
-    if (!raw) return null;
+    let raw; try { raw = Safe.raw(KEY); } catch (e) { this.local = false; return null; }
+    if (!raw) return null; try { raw = Safe.text(KEY, raw); } catch (e) { this.broken = raw; return null; }
+    return this.parse(raw);
+  },
+  parse(raw) {
     try {
       const o = JSON.parse(raw);
       if (!o || typeof o !== 'object' || Array.isArray(o) || ('checkins' in o && !Array.isArray(o.checkins))) throw 0;
@@ -2135,9 +2286,10 @@ const store = {
   },
   saw(d) { this.seen = d ? { start: d.startedAt, at: Object.fromEntries(ALL.map(id => [id, areaAt(d, id)])) } : null; },   // the unfinished check-in as it is stored now
   put(state) {             // onto this phone
+    if (this.onlock()) return;
     try {
-      if (this.broken) { localStorage.setItem(KEY + '.unreadable', this.broken); }
-      localStorage.setItem(KEY, JSON.stringify(state)); this.saw(state.draft); this.local = true; this.told = false;
+      if (this.broken) { Safe.set(KEY + '.unreadable', this.broken); }
+      Safe.set(KEY, JSON.stringify(state)); this.saw(state.draft); this.local = true; this.told = false;
     } catch (e) { this.local = false; }
   },
   /* Only ever called after the person did something. Resolves to true when the account holds everything. */
@@ -2149,8 +2301,17 @@ const store = {
   },
   /* Takes in what another open copy of the app has written. Tells whether anything changed, and which areas of an unfinished check-in. */
   sync(state) {
+    if (this.onlock()) return { changed: false, took: [], mixed: false }; const r = this.join(state); let words = null, marks = null; try { words = Safe.loose(KEY); marks = Safe.loose(KEY + '.notes'); } catch (e) {} if (words === null && marks === null) return r;
+    /* A copy that was open before the password was set has written in plain. Its words are taken in, and then no longer lie there for anybody to read. */
+    let n = {}, q = null; try { n = obj(JSON.parse(marks)); } catch (e) {} const own = this.notes, edits = { ...obj(own.edits) }, more = {};
+    for (const id in obj(n.edits)) if (!edits[id] || num(obj(n.edits[id]).at) > num(obj(edits[id]).at)) { edits[id] = n.edits[id]; more.edits = edits; } for (const k of ['jot', 'setup']) if (n[k] && !own[k]) more[k] = n[k]; for (const k of ['over', 'gone']) if (num(n[k]) > num(own[k])) more[k] = n[k];
+    if (Object.keys(more).length) this.note(more);
+    if (words) { const x = this.parse(words); if (x) { x.checkins = x.checkins.filter(c => c.updated > num(n.erased)); q = this.join(state, x); } }
+    this.put(state); if (this.local && !this.stuck) Safe.sweep(); return q ? { changed: r.changed || q.changed, took: [...new Set([...r.took, ...q.took])], mixed: r.mixed || q.mixed } : r;
+  },
+  join(state, other) {
     const print = () => JSON.stringify([state.checkins.map(c => [c.id, c.updated]), state.settings && state.settings.updated, num(state.plansAt), state.draft && [state.draft.startedAt, state.draft.updated]]), was = print(); let took = [], mixed = false;
-    this.peek(); const disk = this.read(), gone = num(this.notes.gone); this.trim(state);
+    this.peek(); const disk = other || this.read(), gone = num(this.notes.gone); this.trim(state);
     if (disk) {
       state.checkins = mergeCheckins(state.checkins, disk.checkins);
       if (disk.settings && (!state.settings || disk.settings.updated > state.settings.updated)) state.settings = disk.settings;
@@ -2204,7 +2365,7 @@ const store = {
       this.known.settings = Math.max(num(set.updated), num(set.plansAt)); this.marked = num(set.erased);
       if (this.marked > this.erased) {                     // erased from another device: this phone lets go of it too
         this.note({ ...NOMARKS, erased: this.marked, wipe: 0, gone: this.marked }); this.trim(state); if (num(state.plansAt) <= this.marked) { state.plansDone = {}; delete state.plansAt; }
-        try { if (localStorage.getItem(KEY)) { if (state.settings || state.checkins.length || state.draft) this.put(state); else localStorage.removeItem(KEY); } } catch (e) {}
+        try { if (Safe.raw(KEY)) { if (state.settings || state.checkins.length || state.draft) this.put(state); else Safe.drop(KEY); } } catch (e) {}
       }
       const s = tidySettings(set), mine = state.settings;
       if (s && s.updated > this.erased && (!mine || s.updated > mine.updated || this.notes.guess === mine.updated)) state.settings = s;
@@ -2262,7 +2423,7 @@ const store = {
     clearTimeout(this.timer); this.timer = 0; this.broken = null;
     const at = Math.max(Date.now(), this.erased + 1, ...state.checkins.map(c => c.updated), state.settings ? state.settings.updated : 0, ...Object.values(this.known)), account = this.link === 'on' || this.link === 'asking' || !!this.notes.acct;
     Object.assign(state, blank()); delete state.plansAt;
-    for (const k of [KEY, KEY + '.unreadable']) try { localStorage.removeItem(k); } catch (e) {}
+    Safe.forget();                                         // with the password, if there was one
     this.note({ ...NOMARKS, erased: at, wipe: account ? 1 : 0, gone: at, guess: 0 });
     for (let i = 0; i < 12 && this.link === 'asking'; i++) await new Promise(r => setTimeout(r, 500));
     if (this.link === 'none' && !this.notes.acct) { this.note({ wipe: 0 }); return true; }
@@ -2273,7 +2434,7 @@ const store = {
 let stamped = 0;
 const newest = s => { const d = s.draft, t = [num(s.plansAt), s.settings ? num(s.settings.updated) : 0, ...s.checkins.map(c => c.updated), ...Object.values(obj(store.notes.edits)).map(e => num(e.at))]; if (d) t.push(num(d.updated), ...Object.values(d.at || {}).map(num)); return Math.max(...t); };
 const stamp = () => stamped = Math.max(Date.now(), stamped + 1, store.erased + 1, num(store.notes.gone) + 1, newest(mine || state) + 1);
-const damaged = () => { try { return !!(store.broken || localStorage.getItem(KEY + '.unreadable')); } catch (e) { return !!store.broken; } };
+const damaged = () => { try { return !!(store.broken || Safe.has(KEY + '.unreadable')); } catch (e) { return !!store.broken; } };
 /* A backup is ordinary text that survives being pasted into an email. */
 function packBackup(state) {
   const b = new TextEncoder().encode(JSON.stringify({ v: 1, settings: state.settings, checkins: state.checkins, draft: state.draft || undefined, plansDone: state.plansDone, plansAt: state.plansAt }));
@@ -2336,9 +2497,8 @@ const LOGO = (() => {
       + `<g transform="translate(4900 0)">${glow.map(([c, [x, y]]) => `<circle class="p ${c}" cx="${x}" cy="${y}" r="1000" fill="url(#${k + c})"/>`).join('')}</g><path fill="${INK}" d="M1079 189 1479 1160 1868 207Q1891 148 1902 107Q1913 66 1913 37Q1913 28 1912 18Q1911 9 1909 4V0H2107V4Q2087 26 2064 74Q2040 122 2009 193L1475 1465H1399L1010 521L655 1465H580L90 242Q72 199 54 159Q35 119 18 87Q2 55 -12 33Q-25 11 -31 4V0H246V4Q244 15 244 21Q244 27 244 35Q244 69 252 107Q259 145 281 199L657 1149L1016 193ZM2187 801Q2187 716 2184 652Q2182 589 2178 543Q2175 497 2170 466Q2164 435 2158 414V410H2389V414Q2383 435 2378 466Q2373 497 2369 543Q2365 589 2363 652Q2361 716 2361 801V1043Q2361 1128 2363 1192Q2365 1255 2369 1301Q2373 1347 2378 1378Q2383 1409 2389 1430V1434H2158V1430Q2164 1409 2170 1378Q2175 1347 2178 1301Q2182 1255 2184 1192Q2187 1128 2187 1043ZM2166 107Q2166 85 2174 66Q2183 46 2197 32Q2211 17 2230 8Q2250 0 2273 0Q2296 0 2316 8Q2335 17 2350 32Q2364 46 2372 66Q2381 85 2381 107Q2381 153 2350 184Q2319 215 2273 215Q2250 215 2230 206Q2211 198 2197 184Q2183 169 2174 150Q2166 130 2166 107ZM3037 1375Q3067 1375 3096 1364Q3126 1353 3154 1334Q3181 1315 3206 1290Q3232 1266 3254 1239L3264 1244L3199 1405Q3187 1411 3170 1420Q3152 1428 3128 1436Q3103 1443 3070 1448Q3037 1454 2992 1454Q2858 1454 2784 1382Q2709 1309 2709 1155V488L2541 494V406Q2572 408 2615 409Q2658 410 2709 410Q2708 339 2706 284Q2703 230 2700 190Q2696 149 2691 121Q2686 93 2681 74V70H2912V74Q2906 93 2901 121Q2896 149 2892 189Q2889 229 2886 284Q2884 338 2883 410Q2946 409 3006 408Q3067 406 3116 404Q3166 401 3200 398Q3235 396 3246 394L3228 496Q3177 495 3121 493Q3073 491 3011 490Q2949 489 2883 488V1176Q2883 1238 2896 1276Q2910 1315 2932 1337Q2953 1359 2980 1367Q3008 1375 3037 1375ZM4149 760Q4149 628 4096 566Q4043 504 3954 504Q3921 504 3880 518Q3840 531 3798 554Q3755 577 3713 608Q3671 638 3635 672V1043Q3635 1128 3637 1192Q3639 1255 3643 1301Q3647 1347 3652 1378Q3657 1409 3663 1430V1434H3432V1430Q3438 1409 3444 1378Q3449 1347 3452 1301Q3456 1255 3458 1192Q3461 1128 3461 1043V330Q3461 245 3458 182Q3456 118 3452 72Q3449 26 3444 -5Q3438 -36 3432 -57V-61H3663V-57Q3657 -36 3652 -5Q3647 26 3643 72Q3639 118 3637 182Q3635 245 3635 330V586Q3675 550 3724 515Q3772 480 3824 452Q3876 424 3930 407Q3984 390 4036 390Q4114 390 4168 417Q4223 444 4258 488Q4292 532 4308 588Q4323 645 4323 703V1043Q4323 1128 4325 1192Q4327 1255 4331 1301Q4335 1347 4340 1378Q4345 1409 4351 1430V1434H4120V1430Q4126 1409 4132 1378Q4137 1347 4140 1301Q4144 1255 4146 1192Q4149 1128 4149 1043ZM6336 330Q6336 245 6334 182Q6331 118 6328 72Q6324 26 6318 -5Q6313 -36 6307 -57V-61H6538V-57Q6532 -36 6527 -5Q6522 26 6518 72Q6514 118 6512 182Q6510 245 6510 330V1043Q6510 1128 6512 1192Q6514 1255 6518 1301Q6522 1347 6527 1378Q6532 1409 6538 1430V1434H6307V1430Q6313 1409 6318 1378Q6324 1347 6328 1301Q6331 1255 6334 1192Q6336 1128 6336 1043ZM6830 330Q6830 245 6828 182Q6825 118 6822 72Q6818 26 6812 -5Q6807 -36 6801 -57V-61H7032V-57Q7026 -36 7021 -5Q7016 26 7012 72Q7008 118 7006 182Q7004 245 7004 330V1043Q7004 1128 7006 1192Q7008 1255 7012 1301Q7016 1347 7021 1378Q7026 1409 7032 1430V1434H6801V1430Q6807 1409 6812 1378Q6818 1347 6822 1301Q6825 1255 6828 1192Q6830 1128 6830 1043Z"/><g transform="translate(4900 0)">${mark({ fine })}</g></svg>`; };
   return { name, mark, arch, GLASS };
 })();
-/* The app's name: the logo, or plain letters once somebody calls the app something else. The words are there for a screen reader either way. */
+/* The app's name: the logo. The words are there for a screen reader. */
 const nameplate = (tag, cls, name, fine) => {
-  if (name !== 'With All') return h(tag, { class: cls }, name);
   const first = !ui.lit; ui.lit = true; const e = h(tag, { class: cls + ' lg' + (first ? ' lit' : '') }, h('span', { class: 'sr' }, name)); e.insertAdjacentHTML('beforeend', LOGO.name(fine)); return e;
 };
 const ICONS = {
@@ -2373,6 +2533,17 @@ const askWords = id => fill((isRel(id) ? CONTENT.relationship : CONTENT.areas[id
 const askOf = id => (!isRel(id) && state.settings && state.settings.questions[id].trim()) || askWords(id);
 const bookOf = id => isRel(id) ? CONTENT.relationship : CONTENT.areas[id];
 const whyOf = (id, n) => fill(bookOf(id).why[band(n)], { n, name: inside(relName(id)) });
+/* the start of a sentence for whoever does not know how to begin. A low number asks more gently, and with a person at 1 or 2 nothing is asked about both sides. */
+const startsOf = (id, n) => { const S = CONTENT.starts; return isRel(id) ? n < 3 ? S.careful : kindOf(relName(id)) === 'person' ? S.person : S.group : n < 4 && S['low' + cap(id)] || S[id]; };
+/* One good question for one of the four relationships. An easy one while things are strained, and none for a person at 1 or 2: then a question is not what is missing. Nor for somebody who has died.
+   Every day begins with another one. */
+const parents = n => /['’]s\b|in-laws?\b|\b(ex|former)\b/i.test(n) ? false : /^((my|our) )?((grand|step)?(parents?|mother|father|mom|mum|dad)|grandma|grandpa|(mom|mum) (and|&) dad)\b/i.test(n);
+const asksKind = id => { const n = relName(id), k = kindOf(n); return k !== 'person' ? k : kinOf(n) || (parents(n) ? 'parents' : 'person'); };
+const askGoal = q => `Ask “${q}” and just listen.`;
+function asksOf(id, n) {
+  if (!isRel(id) || /\b(late|memory of)\b/i.test(relName(id)) || n && n < 3 && kindOf(relName(id)) === 'person') return [];
+  const A = CONTENT.asks[asksKind(id)]; return n && n < 5 ? A.easy : A.easy.flatMap((q, i) => A.deep[i] ? [q, A.deep[i]] : [q]);
+}
 const planOf = id => fill(bookOf(id).plan, { name: inside(relName(id)) });
 function ideasOf(id, n) {
   const R = CONTENT.relationship, kind = isRel(id) ? kindOf(relName(id)) : '', all = (kind === 'church' && R.churchIdeas) || (kind === 'outside' && R.outsideIdeas) || bookOf(id).ideas, b = band(n), kin = isRel(id) && b === 'low' ? kinOf(relName(id)) : '', pool = [...((kin === 'kids' ? R.kidsIdeas : kin === 'spouse' && n > 2 ? R.spouseIdeas : null) || all[b] || [])];
@@ -2516,12 +2687,13 @@ function setApart(c, list) {
 function takeOut(list) { for (const m of list) { const x = state.checkins.find(y => y.id === m.id); if (x) { x.answers = {}; x.deleted = true; x.updated = Math.max(stamp(), x.updated + 1); } } }
 /* Writes only the areas that were changed here into a check-in, so words from another device stay. False when nothing changed, else the entries set apart. */
 function weave(c, was, now, others) {
-  was = tidyAnswers(was); now = tidyAnswers(now); for (const o of [was, now]) for (const id in o) { o[id].why = o[id].why.trim(); o[id].plan = o[id].plan.trim(); }
+  was = tidyAnswers(was); now = tidyAnswers(now); for (const o of [was, now]) for (const id in o) { o[id].why = o[id].why.trim(); o[id].plan = o[id].plan.trim(); if (o[id].since) o[id].since = o[id].since.trim(); }
   const ans = { ...c.answers }, ids = ALL.filter(id => JSON.stringify(was[id]) !== JSON.stringify(now[id])), apart = [...(others || [])];
   for (const id of ids) if (isRel(id) && ans[id] && now[id] && ans[id].name && !sameName(ans[id].name, now[id].name) && !apart.some(x => x.id === id && sameName(x.a.name, ans[id].name))) apart.push({ id, a: ans[id] });
   if (!ids.length && !apart.length) return false; const made = setApart(c, apart);
   for (const id of ids) {
     if (!now[id] || !ans[id] || now[id].plan !== ans[id].plan) delete state.plansDone[c.id + ':' + id];
+    if (now[id] && ans[id] && ans[id].since && !now[id].since && !(was[id] || {}).since) now[id].since = ans[id].since;          // only somebody who saw these words can take them out
     if (now[id]) ans[id] = now[id]; else delete ans[id];
   }
   c.answers = ans; c.updated = stamp(); return made;
@@ -2539,7 +2711,7 @@ function exampleState() {
   }).filter(Boolean).sort((a, b) => a.at - b.at);
   const end = x.checkins[x.checkins.length - 1], names = end ? end.answers : {};
   const given = obj((CONTENT.example || {}).settings);
-  x.settings = tidySettings({ appName: (mine && mine.settings && mine.settings.appName) || 'With All', rhythm: 'week', ...given, updated: 1, rels: given.rels || RELS.map((id, i) => ({ id, name: (names[id] && names[id].name) || CONTENT.suggestions[i] })) });
+  x.settings = tidySettings({ rhythm: 'week', ...given, updated: 1, rels: given.rels || RELS.map((id, i) => ({ id, name: (names[id] && names[id].name) || CONTENT.suggestions[i] })) });
   return x;
 }
 function enterExample() { if (example()) return; ui.exAt = ui.i; store.flush(state); mine = state; state = exampleState(); exbar(); }
@@ -2647,7 +2819,7 @@ function empty(layer, w, stay) {
 (() => {                                         // notice a 3D window whose file arrives after its time has come
   let made = window.createWindow3D; const later = () => Win.deeper();
   if (typeof made !== 'function') try { Object.defineProperty(window, 'createWindow3D', { configurable: true, enumerable: true, get: () => made, set: f => { made = f; setTimeout(later, 60); } }); } catch (e) {}
-  addEventListener('load', later); addEventListener('window3d', later); addEventListener('pagehide', () => { Walk.leave(); Win.leave(); }); addEventListener('pageshow', e => { if (e.persisted) { if (Walk.on) Walk.back(); else Win.awake(); } });
+  addEventListener('load', later); addEventListener('window3d', later); addEventListener('pagehide', () => { Walk.leave(); Win.leave(); if (ui.view && ui.view.leave) ui.view.leave(); }); addEventListener('pageshow', e => { if (e.persisted) { if (Walk.on) Walk.back(); else Win.awake(); if (ui.view && ui.view.leave) again(); } });
 })();
 REDUCED.addEventListener('change', () => { if (Win.w) Win.pictures().then(() => Win.plan(900)); });
 
@@ -2666,19 +2838,24 @@ function shard(id, n) {
 const VIEWS = {};
 const ui = { view: null, st: null, i: 0, side: 'me', range: '3m', who: {}, setup: null, edit: null, played: false, seen: {}, scrolls: {}, hist: true, stack: [], booted: false };
 const SPLIT = matchMedia('(orientation: landscape) and (max-height: 540px)');
-const HASH = { home: 'home', growth: 'growth', area: 'growth', goal: 'growth', entry: 'growth', walk: 'growth', yours: 'yours' };
-const VERSION = 'Version 4, December 30, 2026';      // goes up with every version that goes live, and is the tag on GitHub (v4)
+const HASH = { home: 'home', jot: 'home', growth: 'growth', area: 'growth', goal: 'growth', entry: 'growth', walk: 'growth', yours: 'yours', photo: 'yours', password: 'yours' };
+const VERSION = 'Version 5, December 31, 2026';      // goes up with every version that goes live, and is the tag on GitHub (v5)
 const TABBED = ['home', 'growth', 'area', 'entry', 'yours'];
 
 function guard(st) {
+  if (ui.gate) return { view: 'lock' }; if (st.view === 'lock') st = { view: 'home' };
   const ready = !!state.settings;
   if (!ready) return st.view === 'setup' && st.step === 2 && buffer().names.some(n => !n.trim()) ? { view: 'setup', step: 1 } : ['welcome', 'first', 'setup', 'restore'].includes(st.view) ? st : { view: 'welcome' };
   if (['welcome', 'first', 'setup'].includes(st.view)) return { view: 'home' };
-  if (['checkin', 'bridge'].includes(st.view) && !state.draft) return { view: 'home' };
+  if (['checkin', 'bridge', 'quick'].includes(st.view) && !state.draft) return { view: 'home' };
+  if (st.view === 'quick' && state.draft.id) return { view: 'checkin', step: state.draft.step };
   if (['entry', 'done', 'pray'].includes(st.view) && !live().some(c => c.id === st.id)) return { view: st.view === 'entry' ? 'growth' : 'home' };
   if (st.view === 'done' && ui.over === st.id || st.view === 'pray' && !canPray(live().find(c => c.id === st.id))) return { view: 'home' };
   if (st.view === 'goal' && !(ALL.includes(st.id) && goalNow(st.id))) return { view: 'area', id: st.id };
+  if (st.view === 'jot' && !jotFor().length) return { view: 'home' };
   if (st.view === 'walk' && !Walk.can()) return { view: 'growth' };
+  if (st.view === 'photo' && !canPhoto()) return { view: 'yours' };
+  if (st.view === 'password' && (example() || !Safe.can() || (st.why === 'new') === Safe.on)) return { view: 'yours' };
   if (!VIEWS[st.view]) return { view: 'home' };
   return st;
 }
@@ -2702,7 +2879,7 @@ function stepBack(to) {
   const p = ui.stack[ui.stack.length - 2]; if (p && p.view === to.view && (p.step || 0) === (to.step || 0)) back(); else go(to.view, to.step == null ? {} : { step: to.step }, { replace: true, dir: -1 });
 }
 addEventListener('popstate', e => {
-  const st = e.state; if (!st || !st.wa) { fromHash(); return; }
+  if (ui.gate) return; const st = e.state; if (!st || !st.wa) { fromHash(); return; }
   if (ui.view && ui.view.scroll) ui.scrolls[ui.i] = ui.view.scroll.scrollTop;
   if (example() && st.i <= ui.exAt) { leaveExample(); ui.side = 'me'; }             // back to the screen before the example
   const dir = st.i < ui.i ? -1 : 1, ok = guard(st); ui.i = st.i;
@@ -2721,9 +2898,9 @@ function leaving() { const a = document.activeElement; if (a && a.matches && a.m
 function render(st, dir, scroll) {
   const old = ui.view; let v;
   if (ui.edit && !(ui.edit.goal ? st.view === 'goal' && st.id === ui.edit.goal : st.view === 'entry' && st.id === ui.edit.id)) keepEdit();                    // nothing typed is ever dropped on the way out
-  if (state.draft && state.draft.id && ui.st && ['checkin', 'bridge'].includes(ui.st.view) && !['checkin', 'bridge', 'done'].includes(st.view)) foldDraft();
+  if (state.draft && state.draft.id && ui.st && ['checkin', 'bridge', 'quick'].includes(ui.st.view) && !['checkin', 'bridge', 'quick', 'done'].includes(st.view)) foldDraft();
   try { v = VIEWS[st.view](st); } catch (e) { console.error(e); if (st.view === 'home') throw e; go('home', {}, { replace: true }); return; }
-  Walk.turn(st); ui.st = st; v.name = st.view; ui.view = v;
+  if (old && old.leave) old.leave(); Walk.turn(st); ui.st = st; v.name = st.view; ui.view = v;
   const el = v.el; el.classList.add('view', st.view, 'in'); el.style.setProperty('--dir', v.slide ? dir : 0);
   if (TABBED.includes(st.view)) el.classList.add('tabs-on');
   if (old) { old.el.classList.remove('in'); old.el.classList.add('out'); old.el.inert = true; const gone = old.el; setTimeout(() => gone.remove(), REDUCED.matches ? 20 : 120); }
@@ -2753,7 +2930,7 @@ function flood(id) {
 }
 
 /* While somebody writes, or a coloured screen lies over the room, the drifting light may stand still. */
-const writing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[type=text],textarea')); };
+const writing = () => { const a = document.activeElement; return !!(a && a.matches && a.matches('input[type=text],input[type=password],textarea')); };
 function resting() { Win.rest(writing() || !!(ui.view && ui.view.flood)); }
 
 /* Where the window goes: into the slot of the current screen, shrinking as the words scroll up under it. */
@@ -2817,7 +2994,7 @@ function toast(text, label, fn) {
 }
 function exbar() {
   const b = $('#exbar'); b.hidden = !example();
-  b.replaceChildren(...(example() ? [h('b', {}, 'Example'), h('span', {}, ui.st && ['checkin', 'bridge'].includes(ui.st.view) ? 'Nothing is saved' : (CONTENT.example || {}).who || 'Made-up entries'), h('button', { type: 'button', onclick: startMine }, mine.settings ? 'Back to mine' : 'Start mine')] : []));
+  b.replaceChildren(...(example() ? [h('b', {}, 'Example'), h('span', {}, ui.st && ['checkin', 'bridge', 'quick'].includes(ui.st.view) ? 'Nothing is saved' : (CONTENT.example || {}).who || 'Made-up entries'), h('button', { type: 'button', onclick: startMine }, mine.settings ? 'Back to mine' : 'Start mine')] : []));
   if (b.hidden !== exbar.was) { exbar.was = b.hidden; sizes(); }
 }
 function startMine() { const had = !!mine.settings; leaveExample(); Win.set(levelsNow(), true); if (had) go('home'); else toSetup(); }
@@ -2826,11 +3003,11 @@ const steps = list => h('ol', { class: 'steps' }, list.map((t, i) => h('li', {},
 /* A light tick under the finger for every piece of glass and every goal done. Only Android phones can do that. It can be switched off in Make it yours. */
 const canFeel = () => typeof navigator.vibrate === 'function' && matchMedia('(pointer: coarse)').matches;
 const feel = ms => { const a = navigator.userActivation; if (canFeel() && !store.notes.still && a && a.hasBeenActive) try { navigator.vibrate(ms); } catch (e) {} };
-/* Is a page gliding right now? A finger that only stops it is not a tap. */
-let rolled = 0, rolls = 0; const tells = 'onscrollend' in window;          // newer browsers say when a page has come to rest, for the others the time since the last movement decides
+/* Is a page gliding right now? A finger that only stops it is not a tap. Nor is one that comes down a moment after it stopped by itself: nobody sees that and taps within a fifth of a second. */
+let rolled = 0, rolls = 0, rested = -1e4; const tells = 'onscrollend' in window;          // newer browsers say when a page has come to rest, for the others the time since the last movement decides
 document.addEventListener('scroll', () => { const t = performance.now(); rolls = tells || t - rolled < 150 ? rolls + 1 : 1; rolled = t; }, { capture: true, passive: true });
-if (tells) document.addEventListener('scrollend', () => { rolls = 0; }, { capture: true, passive: true });
-const gliding = () => rolls > (tells ? 0 : 1) && performance.now() - rolled < (tells ? 1000 : 150);
+if (tells) document.addEventListener('scrollend', () => { if (rolls > 2) rested = performance.now(); rolls = 0; }, { capture: true, passive: true });
+const gliding = () => { const t = performance.now(); return rolls > (tells ? 0 : 1) && t - rolled < (tells ? 1000 : 150) || t - rested < 200; };          // rested: only after a real glide, not after the page itself jumped to a place
 /* a row of glass, ten pieces, the same ones as in the window */
 function ruler({ id, value, last, label, onstart, onstop, oninput, oncommit }) {
   let v = value || 0, W = 0; const G = { p: [], t: [] };
@@ -2972,11 +3149,11 @@ VIEWS.setup = st => {
       if (b.names.some(n => !n.trim())) { go('setup', { step: 1 }, { replace: true }); return; }
       state.settings = tidySettings({ appName: 'With All', firstName: b.firstName.trim(), rhythm: b.rhythm, updated: stamp(), rels: RELS.map((id, i) => ({ id, name: b.names[i].trim() })), questions: {} });
       if (store.link === 'asking' || store.link === 'lost') store.note({ guess: state.settings.updated });      // older settings from the account still go first
-      save(); ui.setup = null; store.note({ setup: null }); ui.side = 'me'; Win.set(levelsNow(), true); if (then) beginCheckin(true); else go('home', {}, { replace: true });
+      save(); ui.setup = null; store.note({ setup: null }); ui.side = 'me'; Win.set(levelsNow(), true); if (then === 'password') { go('home', {}, { replace: true }); go('password', { why: 'new' }); } else if (then) beginCheckin(true); else go('home', {}, { replace: true });
     };
     body = [h('h1', {}, 'How often would you like to check in?'), h('p', { class: 'soft mt8' }, 'The first time takes about fifteen quiet minutes. You can stop halfway and finish later.'),
       h('div', { class: 'mt16' }, choice([['week', 'Every week'], ['2weeks', 'Every two weeks'], ['month', 'Every month']], b.rhythm, k => { b.rhythm = k; noteSetup(); }, { class: 'opts', 'aria-label': 'How often' })),
-      h('p', { class: 'note mt16' }, CONTENT.privacy.setup)];
+      h('p', { class: 'note mt16' }, CONTENT.privacy.setup, Safe.can() ? ' A password keeps them out.' : null), Safe.can() ? link('Set a password', () => done('password')) : null];
     bar = [btn('Start my first check-in', () => done(true)), h('div', { style: { 'text-align': 'center' } }, link('Not yet, take me to my window', () => done(false)))];
   }
   const v = screen({ top: [ib('back', 'Back', () => back('welcome')), h('span', { class: 'gap' }), dots, h('span', { class: 'gap' }), h('span', { style: { width: '44px' } })], body, bar, compact: 70, sh: `calc(56px + var(--H) * ${step === 0 ? .4 : .25})` });
@@ -3114,11 +3291,12 @@ VIEWS.home = () => {
   const seg = sideSwitch(() => sides(true));
   const v = screen({
     cls: 'big', top: [nameplate('span', 'name', state.settings.appName)], stage: corners, compact: 84, sh: 'calc(56px + clamp(230px, var(--H) * .465, 470px))',
-    body: calm ? [seg, spot, h('h1', {}, 'Your goals until ' + until), goals, h('p', { class: 'soft mt24' }, nb(title)), h('div', { class: 'mt12' }, acts), line, cut]
+    body: calm ? [seg, spot, h('h1', {}, 'Your goals until ' + until), goals, jotFor().length ? h('div', { class: 'mt12' }, jotLink()) : null, h('p', { class: 'soft mt24' }, nb(title)), h('div', { class: 'mt12' }, acts), line, cut]
       : [seg, h('h1', {}, nb(title)), say ? h('p', { class: 'soft mt8' }, say) : null, h('div', { class: 'mt16' }, acts), spot, line, cut,
       d || away ? null : any ? [h('h2', { class: 'mt36' }, 'What you said you’d do'), goals]
         : last ? h('p', { class: 'soft mt24' }, isToday ? 'You left the goals empty today. That is fine. You can still add one with “Change today’s answers”.' : 'You left the goals empty last time. That is fine. The next check-in is another chance to choose one.')
-          : h('p', { class: 'soft mt24' }, 'Each number you choose lights that many pieces of glass. After the first check-in, your goals show up here.')]
+          : h('p', { class: 'soft mt24' }, 'Each number you choose lights that many pieces of glass. After the first check-in, your goals show up here.'),
+      ahead > 0 && !d && !away && jotFor().length ? h('div', { class: 'mt12' }, jotLink()) : null]
   });
   v.after = () => { Win.focus(null); Win.show(ui.side); Win.set(lv); sides(); if (window.keepOnPhone) window.keepOnPhone.place(); };
   const flip = to => { ui.side = to; Win.show(to); sides(true); for (const b of seg.children) { const on = b.dataset.k === to; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; } };
@@ -3150,7 +3328,7 @@ function dropDraft() { const d = state.draft; if (d && !example()) store.note({ 
 function undrop(d) { state.draft = { ...d, updated: stamp() }; if (!example()) store.note({ over: 0 }); }
 /* the answers that have a number, ready to be kept */
 function scored(d) {
-  const ans = {}; for (const id of ALL) { const a = d.answers[id]; if (a && a.score) { ans[id] = { score: a.score, why: a.why.trim(), plan: a.plan.trim(), kept: a.kept || null }; if (isRel(id)) ans[id].name = a.name || relName(id); } }
+  const ans = {}; for (const id of ALL) { const a = d.answers[id]; if (a && a.score) { ans[id] = { score: a.score, why: a.why.trim(), plan: a.plan.trim(), kept: a.kept || null, ...(str(a.since).trim() ? { since: a.since.trim() } : {}) }; if (isRel(id)) ans[id].name = a.name || relName(id); } }
   return ans;
 }
 function newCheckin(at, answers) { let ms = at; while (state.checkins.some(x => x.id === 'c' + ms)) ms++; const c = { id: 'c' + ms, at, updated: stamp(), answers }; state.checkins = mergeCheckins(state.checkins, [c]); return c; }
@@ -3189,7 +3367,7 @@ function askCheckin() {
   const v = ui.view, e = $('.acts', v.el); v.scroll.scrollTo({ top: 0, behavior: smooth() }); if (e) { e.classList.remove('nudge'); void e.offsetWidth; e.classList.add('nudge'); }
 }
 /* Left open or put to sleep for days in the middle of one: the same question first. */
-const sleptIn = () => ['checkin', 'bridge'].includes(ui.st.view) && oldHalf() && daysBetween(dayOf(Math.max(...ALL.map(id => areaAt(state.draft, id)))), dayOf(Date.now())) > 3;
+const sleptIn = () => ['checkin', 'bridge', 'quick'].includes(ui.st.view) && oldHalf() && daysBetween(dayOf(Math.max(...ALL.map(id => areaAt(state.draft, id)))), dayOf(Date.now())) > 3;
 /* After three of somebody's own rounds without an entry, the old words are no longer from "last time". */
 const LONG = () => ({ week: 21, '2weeks': 42, month: 93 })[state.settings.rhythm] || 21;
 const longAgo = c => daysBetween(dayOf(c.at), dayOf(Date.now())) > LONG();
@@ -3211,7 +3389,7 @@ function goalBox(id, a, { same, skip, keep }) {
   const deck = () => band(a.score || 5) + (a.score > 0 && a.score < 3);          // 1 and 2 have a more careful list for a marriage
   const mark = () => { for (const b of list.querySelectorAll('button')) { const on = a.plan.includes(b.dataset.t); b.setAttribute('aria-pressed', String(on)); b.firstChild.replaceWith(icon(on ? 'tick' : 'plus')); } };
   const take = x => {                              // an idea takes the place of another idea, and goes below his own words
-    const now = a.plan.trim(), wasIdea = now === same || own.some(o => o.plan === now) || [1, 3, 5, 9].some(n => ideasOf(id, n).includes(now));
+    const now = a.plan.trim(), wasIdea = now === same || own.some(o => o.plan === now) || [1, 3, 5, 9].some(n => ideasOf(id, n).includes(now)) || asksOf(id, 0).some(q => askGoal(q) === now);
     a.plan = !now || wasIdea ? (now === x ? '' : x) : now.includes(x) ? now : now + '\n' + x; t.value = a.plan; t.classList.toggle('open', !!a.plan); t.dispatchEvent(new Event('input'));
   };
   const row = (x, label, under) => h('li', {}, h('button', { type: 'button', 'data-t': x, onclick: () => take(x) }, icon('plus'), h('span', {}, label || h('span', { class: 'p' }, x), label ? h('small', {}, x) : under ? h('small', {}, under) : null)));
@@ -3236,6 +3414,30 @@ VIEWS.goal = st => {
     bar: btn('Done', () => back('area')) });
   if (idea && !a.plan.includes(idea)) g.take(idea);
   v.flood = id; v.slide = true; v.after = () => { ui.side = isRel(id) ? 'people' : 'me'; Win.set(levelsNow()); Win.focus(id); }; return v;
+};
+/* Something to remember between two check-ins. It is written into the last check-in, area by area, with its day in front, and the next one shows it when it asks for the why.
+   What is typed and not kept yet waits in a small mark beside the data. */
+const jotFor = () => ALL.filter(id => { const x = lastFor(id); return x && !longAgo(x.c); });
+const jotNow = () => obj(example() ? ui.jot : store.notes.jot);
+function jotLink(id) { return link(str(jotNow().t).trim() ? 'Finish what you were writing down' : 'Write something down for next time', () => go('jot', id ? { id } : {})); }
+const talkTip = () => h('p', { class: 'tip' }, icon('mic'), 'Rather talk? Tap the microphone on your phone’s keyboard.');
+/* The app never hears a voice, but the keyboard does, and what it does with the sound is up to the phone. Apple says so for iPhones in the keyboard settings (December 2026). */
+const talkWhere = () => 'If you talk instead of type, your phone’s own keyboard turns your voice into words. ' + (LOOK.safari ? 'Some iPhones do that by themselves, others send the sound to Apple. The keyboard settings on your phone say which.' : 'Some phones do that by themselves, others send the sound to Google or whoever made the keyboard.') + ' This app never hears it.';
+VIEWS.jot = st => {
+  const ids = jotFor(), was = jotNow(), J = { t: str(was.t), id: ids.includes(st.id) ? st.id : ids.includes(was.id) ? was.id : null };
+  const mark = () => { const x = J.t.trim() ? { ...J } : null; if (example()) ui.jot = x; else { store.peek(); store.note({ jot: x }); } };
+  const t = area({ id: 'jot', value: J.t, 'aria-label': 'Something to remember', placeholder: 'In your own words', oninput: e => { J.t = e.target.value; mark(); } }), hint = h('p', { class: 'note', role: 'status' });
+  const about = choice(ids.map(id => [id, cap(nameOf(id))]), J.id, k => { J.id = k; mark(); hint.textContent = ''; look(); }, { class: 'about', 'aria-label': 'What is it about?' }); for (const b of about.children) paint(b, b.dataset.k);
+  const keep = () => {
+    if (!J.t.trim()) { t.focus(); return; } if (!J.id) { hint.textContent = 'Choose what it is about first.'; hint.scrollIntoView({ block: 'nearest', behavior: smooth() }); return; }
+    const id = J.id, x = lastFor(id); if (!x) return; const c = x.c, old = copy(c.answers), a = copy(c.answers[id]), line = `${dayName(dayOf(Date.now()))}: ${J.t.trim()}`; a.since = a.since ? a.since.trimEnd() + '\n' + line : line;
+    weave(c, { [id]: old[id] }, { [id]: a }); const at = c.updated, text = J.t; J.t = ''; mark(); save(); back('home');
+    toast(example() ? 'Written down in the example only.' : 'Written down. You will see it at your next check-in.', 'Undo', () => { const y = live().find(z => z.id === c.id); if (!y || !y.answers[id]) return; const n = copy(y.answers[id]), l = str(n.since).split('\n' + line).join('').split(line).join('').trim(); if (l) n.since = l; else delete n.since; y.answers = { ...y.answers, [id]: n }; y.updated = Math.max(stamp(), at + 1); J.t = text; mark(); save(); if (TABBED.includes(ui.st.view)) again(); });
+  };
+  const look = () => { v.flood = J.id; if (ui.view === v) flood(J.id); if (J.id) { Win.show(isRel(J.id) ? 'people' : 'me'); Win.focus(J.id); } else { Win.focus(null); Win.show(ui.side); } };
+  const v = screen({ top: [ib('back', 'Back', () => back('home'))], compact: 76, sh: 'calc(56px + clamp(70px, min(var(--H) * .24, var(--H) - 500px), 260px))',
+    body: [h('h1', {}, 'Something to remember?'), h('p', { class: 'soft mt8' }, nb('Write it down while it is fresh. You will see it again at your next check-in.')), h('div', { class: 'part' }, t, live().some(c => ALL.some(id => c.answers[id] && c.answers[id].since)) ? null : talkTip()), h('p', { class: 'lab soft mt24' }, 'What is it about?'), about, hint], bar: btn('Write it down', keep) });
+  v.slide = true; v.flood = J.id; v.after = () => { Win.set(levelsNow()); look(); }; return v;
 };
 VIEWS.checkin = st => {
   const d = state.draft, step = Math.max(0, Math.min(7, st.step || 0)), id = ALL[step], name = cap(nameOf(id)), redo = d.id ? live().find(c => c.id === d.id) : null;
@@ -3276,11 +3478,17 @@ VIEWS.checkin = st => {
     },
     why() {
       const q = h('label', { class: 'q', for: 'why' }), care = h('div', { hidden: true });
-      const t = area({ id: 'why', value: a.why, placeholder: 'In your own words', oninput: e => { a.why = e.target.value; keep(); } });
+      let began = '';                              // the start he tapped. As long as nothing follows it, it is only on the page and is not saved.
+      const said = x => { const e = x.trimEnd(), r = e.slice(0, -began.length || undefined); return began && e.endsWith(began) && (!r || r.endsWith('\n')) ? r.trimEnd() : x; };
+      const t = area({ id: 'why', value: a.why, placeholder: 'In your own words', oninput: e => { a.why = said(e.target.value); keep(); } });
+      const begin = x => { const now = said(t.value).trimEnd(); if (!now.includes(x)) { began = x; t.value = (now ? now + '\n' : '') + x + ' '; t.dispatchEvent(new Event('input')); } t.focus(); t.setSelectionRange(t.value.length, t.value.length); };
+      const starts = h('ul', {}), list = () => starts.replaceChildren(...startsOf(id, a.score || 5).map(x => h('li', {}, h('button', { type: 'button', onclick: () => begin(x) }, icon('plus'), h('span', {}, x + ' …')))));
+      const help = h('div', { class: 'ideas' }, link('Not sure how to begin?', () => { list(); parts.starts = list; help.replaceChildren(h('p', { class: 'lab soft' }, 'Begin with one of these'), starts); $('button', starts).focus({ preventScroll: true }); reveal(parts.why, parts.why.offsetHeight > v.scroll.clientHeight * .48); }));      // on a small screen the question goes right under the window, so it is never cut in half
       parts.whyQ = q; parts.care = care;
       // after a long time the old words come only when asked for
       const then = had && had.a.why.trim(), early = live().filter(c => c.id !== d.id).length < 2;
-      return h('div', { class: 'part why' }, q, then && !stale ? h('p', { class: 'hint then wrap' }, 'Last time you wrote: “' + then + '”') : then ? h('p', { class: 'hint' }, link(`See what you wrote on ${dayName(had.c.at)}`, e => e.currentTarget.parentNode.replaceWith(h('p', { class: 'hint then wrap' }, '“' + then + '”')))) : null, t, early && (step === 0 || step === 4) ? h('p', { class: 'tip' }, icon('mic'), 'Rather talk? Tap the microphone on your phone’s keyboard.') : null, care);
+      const since = had && had.a.since ? h('p', { class: 'hint wrap since' }, h('b', {}, 'Since then '), had.a.since) : null;
+      return h('div', { class: 'part why' }, q, then && !stale ? h('p', { class: 'hint then wrap' }, 'Last time you wrote: “' + then + '”') : then ? h('p', { class: 'hint' }, link(`See what you wrote on ${dayName(had.c.at)}`, e => e.currentTarget.parentNode.replaceWith(h('p', { class: 'hint then wrap' }, '“' + then + '”')))) : null, stale ? null : since, t, early && (step === 0 || step === 4) ? talkTip() : null, help, care);
     },
     plan() {
       const g = goalBox(id, a, { same: plan && !stale ? plan : '', skip: d.id, keep }); parts.ideas = g.ideas;
@@ -3297,7 +3505,9 @@ VIEWS.checkin = st => {
     const n = a.score; if (n && String(n) !== big.textContent) { big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop'); } big.textContent = mini.textContent = n || ''; say.textContent = n ? word(n, id) : '';
     if (parts.cap1 && !had) parts.cap1.hidden = !!n;
     if (parts.whyQ && n) { parts.whyQ.textContent = whyOf(id, n); const c = careOf(id, n); parts.care.replaceChildren(...c.map(t => h('p', { class: 'care' }, t))); parts.care.hidden = !c.length; }
+    if (n && parts.short) { parts.short.remove(); parts.short = null; }
     if (parts.ideas) parts.ideas();
+    if (parts.starts) parts.starts();
   }
   /* bring the next question into view; `top` puts it right under the window */
   function reveal(e, top, quick) {
@@ -3340,7 +3550,8 @@ VIEWS.checkin = st => {
     bar: btn(example() ? 'Finish practice' : step === 7 ? 'Finish' : step === 3 ? 'Next' : 'Next: ' + cap(nameOf(ALL[step + 1])), next)
   });
   v.flood = id; v.slide = true; v.bar = $('.bar', v.el); v.bar.hidden = true;
-  open('rate'); if (a.score) { open('why'); if (ask) open('kept'); open('plan'); lift(); }
+  open('rate'); if (!step && !a.score && !d.id && !example() && live().length && !Object.keys(d.answers).length) talk.append(parts.short = h('div', { class: 'short' }, link('Short on time? Just the numbers', () => go('quick', {}, { replace: true }))));
+  if (a.score) { open('why'); if (ask) open('kept'); open('plan'); lift(); }
   number(); cared = !!parts.care && !parts.care.hidden;
   v.after = () => { v.compact = Math.max(84, Math.min(136, $('#views').clientHeight * .157)); const l = {}; for (const k of ALL) l[k] = (d.answers[k] && mineNow(k, d.answers[k]) && d.answers[k].score) || 0; l[id] = a.score || 0; Win.set(l); Win.focus(id);
     const over = v.scroll.scrollHeight - v.scroll.clientHeight + 14; if (!a.score && !SPLIT.matches && over > 0) v.el.style.setProperty('--sh', Math.max(176, v.spacer.offsetHeight - over) + 'px');       // a long question gets its room from the window
@@ -3349,6 +3560,29 @@ VIEWS.checkin = st => {
   v.scroll.addEventListener('focusin', e => { if (e.target.matches('textarea')) v.bar.classList.remove('wait'); if (!e.target.matches('textarea')) return;
     if (matchMedia('(pointer: coarse)').matches) setTimeout(v.reveal, 320); else setTimeout(() => { const over = e.target.getBoundingClientRect().bottom + 6 - v.bar.getBoundingClientRect().top; if (over > 0 && !v.bar.hidden) v.scroll.scrollTop += over; }, 300); });
   return v;
+};
+/* The short way, for a week without time: all eight numbers on one page, as on a scale. Words only where he wants to add some. Goals that are not done yet go on. */
+VIEWS.quick = () => {
+  const d = state.draft, nth = {}, cur = {}, had = {}; let any = false;
+  const n8 = () => ALL.filter(id => cur[id] && cur[id].score).length, bar = btn('Finish', () => {
+    for (const id of ALL) { const a = d.answers[id], x = had[id]; if (!a || !a.score || !x || a !== cur[id] || a.plan.trim() || !x.a.plan.trim()) continue; if (state.plansDone[x.c.id + ':' + id]) a.kept = 'yes'; else a.plan = x.a.plan; }
+    store.flush(state); finish();
+  });
+  const items = ALL.map(id => {
+    const was = d.answers[id], a = cur[id] = was && mineNow(id, was) ? was : tidyAnswer({}, id, true); if (isRel(id)) a.name = relName(id);
+    const x = lastFor(id), last = had[id] = x && !longAgo(x.c) ? x : null; if (last && last.a.plan.trim() && !state.plansDone[last.c.id + ':' + id]) any = true;
+    const keep = () => { const o = d.answers[id]; if (o && o !== a) (d.others = d.others || []).push({ id, a: o }); d.answers[id] = a; if (d.skip) delete d.skip[id]; d.updated = stamp(); if (!d.at) d.at = Object.fromEntries(ALL.map(k => [k, areaAt(d, k)])); d.at[id] = d.updated; saveSoon(); };
+    const v1 = h('span', { class: 'v' }), w1 = h('span', { class: 'w' }), care = h('div', {}), more = h('div', { class: 'more' }), since = last && last.a.since;
+    const words = focus => { const t = area({ id: 'qw' + id, value: a.why, 'aria-label': 'Why, ' + nameOf(id), placeholder: 'In your own words', oninput: e => { a.why = e.target.value; keep(); } }), q = h('p', { class: 'hint' }); nth[id] = () => { q.textContent = whyOf(id, a.score); }; nth[id](); more.replaceChildren(q, ...(since ? [h('p', { class: 'hint wrap since' }, h('b', {}, 'Since then '), since)] : []), t); if (focus) t.focus(); };
+    const show = () => { const n = a.score; v1.textContent = n || ''; w1.textContent = n ? word(n, id) : last ? 'Last time: ' + last.a.score : ''; bar.disabled = !n8(); if (n && nth[id]) nth[id](); };
+    const set = () => { keep(); show(); care.replaceChildren(...careOf(id, a.score).map(t => h('p', { class: 'care' }, t))); if (!more.firstChild) { if (since || a.why.trim()) words(); else more.append(link('Add a few words', () => words(true))); } };
+    const e = colored(id, h('div', { class: 'item' }, h('div', { class: 'hdr' }, h('span', { class: 'n' }, cap(nameOf(id)), w1), v1), ruler({ id, value: a.score, last: last ? last.a.score : 0, label: askOf(id) + ' From 1 to 10.', oninput: n => { a.score = n; show(); Win.show(isRel(id) ? 'people' : 'me'); Win.preview(id, n); }, oncommit: set }).el, care, more));
+    show(); if (a.score) set(); return e;
+  });
+  const v = screen({ cls: 'corner-slot', top: [ib('back', 'Back', () => go('checkin', { step: 0 }, { replace: true, dir: -1 })), h('span', { class: 'name', 'data-show': '', 'aria-hidden': 'true' }, 'Just the numbers')], compact: 42, sh: '172px',
+    stage: h('div', { class: 'hd', 'data-fade': '' }, h('h1', {}, 'Just the numbers'), h('p', {}, 'One honest look at each. Leave out what you like.')),
+    body: [h('div', {}, items), any ? h('p', { class: 'note' }, 'Goals you have not ticked off stay as they are.') : null], bar });
+  v.slide = true; v.after = () => { Win.focus(null); Win.show('me'); Win.set(levelsOf(d.answers)); }; headRoom(v, 172); return v;
 };
 VIEWS.bridge = () => {
   const redo = !!state.draft.id, end = h('p', { class: 'soft mt16', hidden: redo || example() || !store.local }, 'You are halfway, and it is saved.');
@@ -3422,11 +3656,21 @@ function saveBox(then) {
 }
 /* The same check-ins as an ordinary page: to read, to print, or to have when there is no app. It cannot be brought back in, the backup is for that. */
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* The windows for paper: dark lead, lit glass in its color, the rest pale, so it costs little ink. Every pane is drawn once for each number that occurs, and the check-ins point to it. */
+function paperGlass(list, ids) {
+  const pts = l => l.map(p => p.map(Math.round).join(',')).join(' '), used = new Set(), sides = [['me', AREAS], ['people', RELS]].filter(([, l]) => l.some(id => ids.includes(id)));
+  const one = (c, [side, l]) => { const [w, hi] = GLASS[side].size; return `<svg class="${side}" viewBox="-34 -34 ${w + 68} ${hi + 68}" aria-hidden="true"><use href="#f-${side}"/>${l.map(id => { const k = id + '-' + (c.answers[id] ? c.answers[id].score : 0); used.add(k); return `<use href="#${k}"/>`; }).join('')}</svg>`; };
+  const pair = c => `<span class="w">${sides.map(x => one(c, x)).join('')}</span>`, marks = new Map(list.map(c => [c, pair(c)]));
+  const pane = k => { const [id, n] = k.split('-'); return `<g id="${k}">${GLASS[isRel(id) ? 'people' : 'me'].panes[id].pieces.map((q, i) => `<polygon points="${pts(q)}" ${i < n ? `fill="${COLORS[id]}" fill-opacity="${[1, .86, .94, .78, 1, .9, .8, .96, .84, .92][i]}"` : 'fill="#eceae4"'}/>`).join('')}</g>`; };
+  return { of: c => marks.get(c), defs: `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${sides.map(([side]) => `<polygon id="f-${side}" points="${pts(GLASS[side].frame)}" fill="#2b2e33" stroke="#2b2e33" stroke-width="44" stroke-linejoin="round"/>`).join('')}<g stroke="#2b2e33" stroke-width="9" stroke-linejoin="round">${[...used].map(pane).join('')}</g></defs></svg>` };
+}
 function wordsFile(list, ids) {
   const S = state.settings, d = new Date(), p = n => String(n).padStart(2, '0'), day = t => fmt(t, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), who = S.firstName.trim(), title = `${S.appName}${who ? ', ' + who : ''}`, long = t => fmt(t, { month: 'long', day: 'numeric', year: 'numeric' });
-  const part = (id, a) => `<section><h3><i style="background:${COLORS[id]}"></i>${esc(cap(nameOf(id, a)))}: ${a.score} <span>${esc(word(a.score, id))}</span></h3>${a.kept ? `<p class="s">${KEPTSAY[a.kept]}</p>` : ''}${a.why.trim() ? `<p>${esc(a.why.trim())}</p>` : ''}${a.plan.trim() ? `<p><b>Goal and plan:</b> ${esc(a.plan.trim())}</p>` : ''}</section>`;
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>body{font:17px/1.55 Georgia,'Times New Roman',serif;color:#1b1d20;background:#fff;max-width:40em;margin:0 auto;padding:28px 22px 60px}h1{font-size:30px;line-height:1.2;margin:0}h2{font-size:22px;margin:44px 0 6px;padding-top:18px;border-top:1px solid #c9c7c1;break-after:avoid}h3{font-size:18px;margin:20px 0 2px;break-after:avoid}h3 span{font-weight:400;color:#55585c}h3 i{display:inline-block;width:11px;height:15px;border-radius:2px;margin-right:9px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}.s{color:#55585c}footer{margin-top:52px;padding-top:14px;border-top:1px solid #c9c7c1;color:#55585c;font-size:15px}@media print{body{padding:0;font-size:12pt}}</style><\/head><body><h1>${esc(title)}</h1><p class="s">${plural(list.length, 'check-in')}, ${list.length > 1 ? `from ${long(list[0].at)} to ${long(list[list.length - 1].at)}` : long(list[0].at)}. Each number goes from 1 to 10.</p>
-${list.map(c => `<h2>${day(c.at)}</h2>${ids.filter(id => c.answers[id]).map(id => part(id, c.answers[id])).join('')}`).join('\n')}
+  const part = (id, a) => `<section><h3><i style="background:${COLORS[id]}"></i>${esc(cap(nameOf(id, a)))}: ${a.score} <span>${esc(word(a.score, id))}</span></h3>${a.kept ? `<p class="s">${KEPTSAY[a.kept]}</p>` : ''}${a.why.trim() ? `<p>${esc(a.why.trim())}</p>` : ''}${a.plan.trim() ? `<p><b>Goal and plan:</b> ${esc(a.plan.trim())}</p>` : ''}${a.since ? `<p><b>Since then:</b> ${esc(a.since.trim())}</p>` : ''}</section>`;
+  const G = paperGlass(list, ids), short = t => fmt(t, { month: 'short', day: 'numeric' }), years = list.length && new Date(list[0].at).getFullYear() !== new Date(list[list.length - 1].at).getFullYear();
+  const wall = list.length > 1 ? `<nav>${list.map(c => `<a href="#${c.id}">${G.of(c)}<span>${short(c.at)}${years ? '<br>' + new Date(c.at).getFullYear() : ''}</span></a>`).join('')}</nav>` : '';
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>body{font:17px/1.55 Georgia,'Times New Roman',serif;color:#1b1d20;background:#fff;max-width:40em;margin:0 auto;padding:28px 22px 60px}h1{font-size:30px;line-height:1.2;margin:0}header{display:flex;align-items:center;gap:20px;margin:44px 0 6px;padding-top:22px;border-top:1px solid #c9c7c1;break-inside:avoid;break-after:avoid}h2{font-size:22px;line-height:1.25;margin:0}.w{display:inline-flex;align-items:flex-end;gap:7px;flex:none}.w svg{display:block;height:auto}.w .me{width:58px}.w .people{width:58px}nav{display:flex;flex-wrap:wrap;gap:20px 16px;margin:30px 0 0}nav a{color:#55585c;text-decoration:none;text-align:center;font-size:14px;line-height:1.3;break-inside:avoid}nav .w{display:flex;justify-content:center;gap:4px;margin-bottom:6px}nav .w .me,nav .w .people{width:34px}h3{font-size:18px;margin:20px 0 2px;break-after:avoid}h3 span{font-weight:400;color:#55585c}h3 i{display:inline-block;width:11px;height:15px;border-radius:2px;margin-right:9px;vertical-align:-1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}section{break-inside:avoid}.s{color:#55585c}footer{margin-top:52px;padding-top:14px;border-top:1px solid #c9c7c1;color:#55585c;font-size:15px}@media print{body{padding:0;font-size:12pt}}</style><\/head><body><h1>${esc(title)}</h1><p class="s">${plural(list.length, 'check-in')}, ${list.length > 1 ? `from ${long(list[0].at)} to ${long(list[list.length - 1].at)}` : long(list[0].at)}. Each number goes from 1 to&nbsp;10.</p>${G.defs}${wall}
+${list.map(c => `<header id="${c.id}">${G.of(c)}<h2>${day(c.at)}</h2></header>${ids.filter(id => c.answers[id]).map(id => part(id, c.answers[id])).join('')}`).join('\n')}
 <footer>Made on ${long(d)}. This page is for reading. To move to another phone, use the backup copy in the app.</footer><\/body><\/html>`;
   return new File([html], `${S.appName.replace(/[^\p{L}\p{N} ]/gu, '').trim() || 'With All'} in plain words ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.html`, { type: 'text/html' });
 }
@@ -3444,7 +3688,7 @@ function wordsBox() {
 window.keepBackup = spot => { const b = saveBox(); b.style.gridColumn = '1 / -1'; spot.append(b); b.querySelector('button').click(); };        // for the card about the home screen
 /* Safari on an iPhone, and a page inside another page, may lose their saved words after a week without a visit. Chrome does not do that. */
 const WEEK = FRAMED || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Android/.test(navigator.userAgent) && navigator.standalone !== true) ? 'Week' : '';
-const whereWords = () => { const P = CONTENT.privacy, w = store.where(); return P[w === 'device' ? 'device' + WEEK : w] || P.device; };
+const whereWords = () => { const P = CONTENT.privacy, w = store.where(); return P[w === 'device' ? 'device' + (Safe.on ? 'Locked' : '') + WEEK : w] || P.device; };
 
 /* What moved since the last time, in plain words. No praise and no regret. */
 function whatMoved(c) {
@@ -3778,7 +4022,7 @@ function chart(id, list, onpick) {
 }
 const KEPT = { yes: 'did it', partly: 'some of it', no: 'not this time' }, KEPTSAY = { yes: 'Last time’s plan: you did it.', partly: 'Last time’s plan: you did some of it.', no: 'Last time’s plan: not this time.' };
 function said(a, withPlan) {
-  return [a.why ? h('p', { class: 'wrap said' }, a.why) : h('p', { class: 'faint' }, 'No words that day.'), withPlan && a.plan ? [h('span', { class: 'lbl' }, 'Goal and plan'), h('p', { class: 'wrap said' }, a.plan)] : null];
+  return [a.why ? h('p', { class: 'wrap said' }, a.why) : h('p', { class: 'faint' }, 'No words that day.'), withPlan && a.plan ? [h('span', { class: 'lbl' }, 'Goal and plan'), h('p', { class: 'wrap said' }, a.plan)] : null, withPlan && a.since ? [h('span', { class: 'lbl' }, 'Since then'), h('p', { class: 'wrap said' }, a.since)] : null];
 }
 VIEWS.area = st => {
   const id = ALL.includes(st.id) ? st.id : 'heart', all = history8(id), cur = lastFor(id), name = nameOf(id), body = [];
@@ -3806,10 +4050,16 @@ VIEWS.area = st => {
       const r = x => Math.round(x), d = far.now - far.before, near = Math.abs(d) < .5;
       body.push(h('h2', { class: 'mt36' }, 'Lately'), h('p', { class: 'soft mt8' }, near ? `Your last four check-ins are much like the four before, around ${r(far.now)}.` : r(far.now) === r(far.before) ? `Your last four check-ins are a little ${d > 0 ? 'higher' : 'lower'} than the four before, around ${r(far.now)}.` : `Your last four check-ins are around ${r(far.now)}. The four before were around ${r(far.before)}.`));
     }
+    const asked = h('span', {}), mine = () => asked.replaceChildren(...(goalNow(id) ? [link('Make it my goal', () => { ui.idea = askGoal(asksOf(id, n)[ui.asked[id]]); go('goal', { id }); })] : [])); mine();          // gone once the goal is ticked off, as with the ideas
     if (cur && (cur.a.plan || goalNow(id))) {
-      const way = h('div', {}), show = () => way.replaceChildren(...(goalNow(id) ? [link(cur.a.plan ? 'Change this goal' : 'Add a goal', () => go('goal', { id }))] : [])); show();
+      const way = h('div', {}), show = () => { mine(); way.replaceChildren(...(goalNow(id) ? [link(cur.a.plan ? 'Change this goal' : 'Add a goal', () => go('goal', { id }))] : [])); }; show();
       body.push(h('h2', { class: 'mt36' }, 'Your goal right now'), cur.a.plan ? h('ul', { class: 'plans' }, tickRow(cur.c, id, { plain: true, ontick: () => { show(); tries(); } })) : h('p', { class: 'soft mt8' }, 'None this time. That is fine.'), way);
     }
+    const asks = asksOf(id, n); if (asks.length) {
+      let i = (ui.asked = ui.asked || {})[id] ?? (Math.floor(dayOf(Date.now()) / 864e5) + RELS.indexOf(id)) % asks.length; const q = h('p', { class: 'say', 'aria-live': 'polite' }), S = CONTENT.asks.say, one = () => { i %= asks.length; ui.asked[id] = i; q.textContent = '“' + asks[i] + '”'; }; one();
+      body.push(h('h2', { class: 'mt36' }, 'A question to ask'), h('p', { class: 'soft mt8' }, S[kindOf(name)]), h('div', { class: 'askit' }, q, h('div', { class: 'row' }, link('Another one', () => { i++; one(); q.classList.remove('new'); void q.offsetWidth; q.classList.add('new'); }), asked)));
+    }
+    if (jotFor().includes(id)) body.push(h('div', { class: asks.length ? 'mt16' : 'mt12' }, jotLink(id)));
     const kept = all.filter(x => x.a.kept && (!isRel(id) || sameName(x.a.name, name)));
     if (kept.some(x => x.a.kept !== 'no')) {         // nothing to show until something was done. This is not a report card.
       const y = kept.filter(x => x.a.kept === 'yes').length, p = kept.filter(x => x.a.kept === 'partly').length;
@@ -3881,7 +4131,7 @@ VIEWS.entry = st => {
     if (!E) return colored(id, h('div', { class: 'item' }, h('div', { class: 'hdr' }, shard(id, a.score), h('span', { class: 'n' }, cap(nameOf(id, a)), h('span', { class: 'w' }, word(a.score, id))), h('span', { class: 'v' }, String(a.score))), h('div', { class: 'mt12' }, said(a, true)), a.kept ? h('p', { class: 'note' }, KEPTSAY[a.kept]) : null));
     const w = a || (E.answers[id] = tidyAnswer(isRel(id) ? { name: relName(id) } : {}, id, true)), v1 = h('span', { class: 'v' }, w.score ? String(w.score) : ''), w1 = h('span', { class: 'w' }, w.score ? word(w.score, id) : 'Skipped');
     return colored(id, h('div', { class: 'item' }, h('div', { class: 'hdr' }, h('span', { class: 'n' }, nameOf(id, w), w1), v1), ruler({ id, value: w.score, label: nameOf(id, w) + ', from 1 to 10', oninput: n => { w.score = n; v1.textContent = n || ''; w1.textContent = n ? word(n, id) : 'Skipped'; Win.show(isRel(id) ? 'people' : 'me'); Win.preview(id, n); }, oncommit: () => noteEdit(true) }).el,
-      h('label', { class: 'mt12', for: 'ew' + id }, 'Why'), area({ id: 'ew' + id, value: w.why, oninput: e => { w.why = e.target.value; noteEdit(true); } }), h('label', { class: 'mt12', for: 'ep' + id }, 'Goal and plan'), area({ id: 'ep' + id, value: w.plan, oninput: e => { w.plan = e.target.value; noteEdit(true); } }),
+      h('label', { class: 'mt12', for: 'ew' + id }, 'Why'), area({ id: 'ew' + id, value: w.why, oninput: e => { w.why = e.target.value; noteEdit(true); } }), h('label', { class: 'mt12', for: 'ep' + id }, 'Goal and plan'), area({ id: 'ep' + id, value: w.plan, oninput: e => { w.plan = e.target.value; noteEdit(true); } }), w.since ? [h('label', { class: 'mt12', for: 'es' + id }, 'Since then'), area({ id: 'es' + id, value: w.since, oninput: e => { w.since = e.target.value; noteEdit(true); } })] : null,
       w.kept ? h('div', { class: 'mt12' }, h('span', { class: 'lab', style: { 'margin-bottom': '8px' } }, 'Last time’s plan'), choice([['yes', 'Did it'], ['partly', 'Some of it'], ['no', 'Not this time']], w.kept, k => { w.kept = k; noteEdit(true); }, { class: 'seg low', 'aria-label': 'Last time’s plan' })) : null));
   });
   const commit = () => { const no = ALL.find(id => loose(E.answers[id])); if (keepEdit(true) === false) { toast(no ? `Choose a number for ${inside(nameOf(no))} first, so its words can be saved.` : 'A check-in needs at least one number.'); return; } again(); v2top(); };
@@ -3947,6 +4197,73 @@ function windowBox() {
 }
 
 /* ------------------------------------------------------------------ *
+ *  A picture of the window for the front of the phone
+ *  Made on the phone by the picture window, in the size of its screen and
+ *  in the light of this hour, with room for the clock. No number is on it,
+ *  and no word unless he puts a few there himself, for example a goal: then
+ *  the window stands a little lower and they come between it and the clock.
+ *  What is on the page is the picture itself, only small.
+ *  The second window is there only as long as this page is.
+ * ------------------------------------------------------------------ */
+const canPhoto = () => LOOK.n < 2 && !FRAMED && typeof createPictureWindow === 'function' && !!PICTURES;
+VIEWS.photo = () => {
+  const sc = window.screen, lv = levelsNow(), has = side => (side === 'me' ? AREAS : RELS).some(id => lv[id]), a = Math.min(sc.width, sc.height), b = Math.max(sc.width, sc.height), phone = matchMedia('(pointer: coarse)').matches && b / a > 1.3 && a < 1100, W = phone ? a : 412, H = phone ? b : 892;
+  let pic = null, file = null, turn = 0, full = !has('me') && !has('people');
+  const save1 = btn('Save the picture', () => send()), say = h('p', { class: 'note', role: 'status' }), hint = h('p', { class: 'note' }, 'With the light as it is now, someone who knows the app could count the lit pieces.');
+  const now = new Date(), host = h('div', { class: 'glass' }), sheet = h('div', { class: 'sheet', style: { width: W + 'px', height: H + 'px' } }, host, h('div', { class: 'clock' }, h('span', {}, fmt(now, { weekday: 'long', month: 'long', day: 'numeric' })), h('b', {}, `${now.getHours() % 12 || 12}:${String(now.getMinutes()).padStart(2, '0')}`)));
+  const frame = h('div', { class: 'front', role: 'img', style: { '--w': W, '--h': H } }, sheet), fit = new ResizeObserver(() => { sheet.style.transform = `scale(${frame.clientWidth / W})`; }); fit.observe(frame);
+  const words = h('div', { class: 'motto' }), pen = document.createElement('canvas').getContext('2d'), face = getComputedStyle(document.documentElement).getPropertyValue('--big') || 'serif', line = 1.3, top = Math.max(H * .25, 188), under = Math.max(H * .44, top + 130); sheet.append(words);          // on a short screen the clock reaches farther down
+  const written = () => str(ui.front).trim(), rows = most => {
+    const l = [], wide = t => pen.measureText(t).width > most;
+    for (const row of written().split(/\n+/)) { let now = ''; for (let w of row.split(/\s+/).filter(Boolean)) { if (now && wide(now + ' ' + w)) { l.push(now); now = ''; } while (w.length > 1 && wide(w)) { let n = w.length - 1; while (n > 1 && wide(w.slice(0, n))) n--; l.push(w.slice(0, n)); w = w.slice(n); } now = now ? now + ' ' + w : w; } if (now) l.push(now); }
+    return l;
+  };
+  const set = () => {                              // broken into lines once, for the page and for the file: as large as three lines allow, and the lines about as long as each other
+    let l = [], size = 0; for (const k of [.064, .057, .05, .044]) { size = W * k; pen.font = `400 ${size}px ${face}`; l = rows(W * .84); if (l.length < 4) break; }
+    for (let f = .8; f > .3; f -= .04) { const n = rows(W * f); if (n.length > l.length) break; l = n; }
+    return { l, size };
+  };
+  const place = () => written() ? { x: W * .12, y: under, w: W * .76, h: Math.min(H * .42, H * .87 - under) } : { x: W * .12, y: H * .31, w: W * .76, h: H * .52 };
+  const sheetOf = c => {                           // the glass, and the words over it
+    const { l, size } = set(); if (!l.length) return [c, () => {}]; const o = document.createElement('canvas'), k = c.width / W; o.width = c.width; o.height = c.height; const g = o.getContext('2d'); g.drawImage(c, 0, 0); g.scale(k, k);
+    g.font = `400 ${size}px ${face}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f4f3ef'; g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 14 * k; l.forEach((t, i) => g.fillText(t, W / 2, top + (i + .5) * size * line)); return [o, () => { o.width = o.height = 0; }];
+  };
+  const make = async () => {                       // the file is ready before he taps: an iPhone opens its share sheet only right after a tap
+    const n = ++turn, side = ui.side, all = full || !has(side), light = all ? Object.fromEntries(ALL.map(id => [id, 10])) : lv; file = null; save1.disabled = true; say.textContent = ''; hint.hidden = all;
+    { const { l, size } = set(); words.style.cssText = `top:${top}px;font-size:${size}px;line-height:${line}`; words.replaceChildren(...l.map(t => h('div', {}, t))); }
+    frame.setAttribute('aria-label', `The picture: ${side === 'me' ? 'your window' : 'the round window of your people'}, ${all ? 'with all its glass lit' : 'lit as it is now'}${written() ? '. On it stands: ' + written() : ''}`); Win.show(side); Win.set(light);
+    try {
+      if (!pic) pic = createPictureWindow(host, { glass: GLASS, colors: COLORS, reduced: true, dots: phone ? Math.min(devicePixelRatio || 1, 4) : 3, want: { region: place(), show: side } });
+      pic.setRegion(place()); pic.show(side); pic.set(light); const p = pic, ok = await p.ready; do await new Promise(r => setTimeout(r, 120)); while (n === turn && p === pic && p.moving()); if (n !== turn || p !== pic) return; if (ok === false) throw 0;
+      if (written() && document.fonts) await document.fonts.load(`400 25px ${face}`, written()).catch(() => {});
+      const [c, done] = sheetOf($('canvas', host)), x = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)), d = new Date(); done(); const z = v => String(v).padStart(2, '0'); if (n !== turn || p !== pic) return; if (!x) throw 0;
+      file = new File([x], `${state.settings.appName.replace(/[^\p{L}\p{N} ]/gu, '').trim() || 'With All'} window ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.jpg`, { type: 'image/jpeg' }); save1.disabled = false;
+    } catch (e) { if (n === turn) say.textContent = 'The picture could not be made on this phone just now.'; }
+  };
+  const send = async () => {
+    const f = file; if (!f) return;
+    if (LOOK.safari && canSend(f)) try { await navigator.share({ files: [f] }); say.textContent = 'If you chose “Save Image”, it is in your photos now. Open it there, tap the share button, then “Use as Wallpaper”.'; tell(); return; } catch (e) { if (e && e.name === 'AbortError') { say.textContent = 'Nothing was saved. You can do it any time.'; tell(); return; } }          // elsewhere a share sheet has no way to keep a picture, and a download is in the photos at once
+    download(f); say.textContent = phone ? 'It is with your downloads, and your photos show it too. Open it there, tap the three dots, and choose to set it as wallpaper.' : 'It is with your downloads.'; tell();
+  };
+  const tell = () => say.scrollIntoView({ block: 'nearest', behavior: smooth() });
+  // a few words on it: his own, or one of the goals that belong to this window
+  let soon = 0; const list = h('ul', {}), goals = h('div', { class: 'ideas' }, h('p', { class: 'lab soft' }, 'Or tap one of your goals'), list), seen = h('p', { class: 'note' }, 'Anyone who sees your phone can read this.');
+  const short = t => { t = t.trim().split('\n')[0].trim(); return t.length <= 90 ? t : t.slice(0, 89).replace(/\s+\S*$/, '') + '…'; };
+  const marks = () => { seen.hidden = !written(); for (const b of list.querySelectorAll('button')) { const on = b.dataset.t === written(); if (b.getAttribute('aria-pressed') !== String(on)) { b.setAttribute('aria-pressed', String(on)); b.firstChild.replaceWith(icon(on ? 'tick' : 'plus')); } } };
+  const box = area({ id: 'front', value: str(ui.front), maxlength: 90, placeholder: 'You can leave this empty', oninput: e => { ui.front = e.target.value; marks(); file = null; turn++; save1.disabled = true; clearTimeout(soon); soon = setTimeout(make, 450); } });
+  const offer = () => {
+    const l = (ui.side === 'me' ? AREAS : RELS).map(id => [id, goalNow(id)]).filter(([, x]) => x && x.a.plan.trim()); goals.hidden = !l.length;
+    list.replaceChildren(...l.map(([id, x]) => { const t = short(x.a.plan); return h('li', {}, colored(id, h('button', { type: 'button', 'data-t': t, 'aria-pressed': 'false', onclick: () => { box.value = written() === t ? '' : t; box.dispatchEvent(new Event('input')); } }, icon('plus'), h('span', {}, h('span', { class: 'p' }, t))))); })); marks();
+  }; offer();
+  const v = screen({ cls: 'corner-slot', top: [ib('back', 'Back', () => back('yours')), h('span', { class: 'name', 'data-show': '', 'aria-hidden': 'true' }, 'Your picture')], compact: 42, sh: '162px',
+    stage: h('div', { class: 'hd', 'data-fade': '' }, h('h1', {}, 'A picture of your window'), h('p', {}, 'For the front of your phone')),
+    body: [h('p', { class: 'soft' }, nb('Put it behind the clock and see it whenever you pick up your phone. It shows none of your words, unless you add some below.')),
+      h('div', { class: 'snap' }, frame, h('div', {}, choice([['me', 'Me', 'arch'], ['people', 'My people', 'round']], ui.side, k => { ui.side = k; offer(); make(); }, { class: 'seg', 'aria-label': 'Which window' }), full ? null : choice([['now', 'As it is now'], ['full', 'All of it lit']], 'now', k => { full = k === 'full'; make(); }, { class: 'seg', 'aria-label': 'How much of it is lit' }))), hint, h('div', { class: 'part' }, h('label', { class: 'q', for: 'front' }, 'A few words on it?'), box, seen, goals), say],
+    bar: save1 });
+  v.leave = () => { turn++; clearTimeout(soon); fit.disconnect(); if (pic) { const p = pic; pic = null; p.dispose(); } }; v.after = () => { Win.focus(null); make(); }; headRoom(v, 162); return v;
+};
+
+/* ------------------------------------------------------------------ *
  *  Make it yours
  * ------------------------------------------------------------------ */
 VIEWS.yours = () => {
@@ -3977,14 +4294,14 @@ VIEWS.yours = () => {
   const ask2 = () => { danger.replaceChildren(h('div', { class: 'sure' }, h('p', {}, 'One last time: erase everything for good?'), h('div', { class: 'acts' }, btn('No, keep it', calm, 'small'), btn('Yes, erase it all', wipe, 'small danger')))); danger.querySelector('button').focus(); };
   const calm = () => danger.replaceChildren(btn('Erase everything', ask1, 'quiet'));
   const wipe = async () => {
-    const gone = store.erase(state); ui.setup = null; ui.greeted = true; ui.edit = null; ui.seen = {}; Win.set({}); go('welcome', {}, { replace: true });
+    const gone = store.erase(state); ui.setup = null; ui.greeted = true; ui.edit = null; ui.seen = {}; ui.front = ''; Win.set({}); go('welcome', {}, { replace: true });
     const slow = setTimeout(() => toast('Erasing…'), 700), ok = await gone; clearTimeout(slow);
     toast(ok ? 'Everything is erased.' : 'Erased on this phone. Your Claude account could not be reached yet, so the copy there is erased the next time you open the app.');
   }; calm();
 
   const set = (title, say, ...kids) => h('section', { class: 'set' }, h('h2', {}, title), say ? h('p', {}, say) : null, kids);
   const body = [
-    set('Names', null, text('appname', 'What the app is called', S.appName, v => now().appName = v.trim() || 'With All', { maxlength: 30, onchange: e => { if (!e.target.value.trim()) e.target.value = now().appName; document.title = now().appName; } }), text('first', 'Your first name', S.firstName, v => now().firstName = v.trim(), { autocomplete: 'given-name', autocapitalize: 'words' })),
+    set('Your name', null, text('first', 'Your first name', S.firstName, v => now().firstName = v.trim(), { autocomplete: 'given-name', autocapitalize: 'words' })),
     set('Your four relationships', 'Change a name any time. What you already wrote stays with the name it had.', rels),
     set('How often', null, h('div', { class: 'mt12' }, choice([['week', 'Every week'], ['2weeks', 'Every two weeks'], ['month', 'Every month']], S.rhythm, k => { now().rhythm = k; touch(); cal[0].href = calendarLink(); dayRow(); }, { class: 'opts', 'aria-label': 'How often' })), days),
     set('The four questions', 'Ask them in your own words. Leave one empty to use the wording you see.', qs)
@@ -3995,9 +4312,11 @@ VIEWS.yours = () => {
   else body.push(
     matchMedia('(pointer: coarse)').matches ? set('Size of the words', 'Larger makes everything on the screen a little bigger.', h('div', { class: 'mt12' }, choice([['normal', 'Normal'], ['larger', 'Larger']], larger() ? 'larger' : 'normal', k => { if ((k === 'larger') !== larger()) larger(k === 'larger'); }, { class: 'seg low', 'aria-label': 'Size of the words' }))) : null,
     window.keepOnPhone && window.keepOnPhone.can() ? set('On your home screen', 'Open it like any other app, even without internet.', btn('Put it on my home screen', e => window.keepOnPhone.open(e.currentTarget.parentNode), 'quiet')) : null,   // only in the web version
-    help, set('Where your answers are', null, h('p', { class: 'soft', role: 'status', 'data-where': '' }, whereWords()), damaged() ? h('p', { class: 'note' }, 'Some saved data on this device could not be read. A copy of it was kept, and nothing was thrown away.') : null),
+    canPhoto() ? set('A picture for your lock screen', 'Your window, behind the clock of your phone. It shows none of your words, unless you add some.', btn('Make the picture', () => go('photo'), 'quiet')) : null,
+    help, Safe.can() ? set('Password', Safe.on ? `Your entries are locked. The app asks for your password when you open it, and when you come back after ${AWAY_WORDS}.` : 'Set one, and somebody who picks up your phone cannot open your entries without it.', Safe.on ? h('div', { class: 'rows3' }, btn('Lock it now', closeUp, 'quiet'), btn('Change the password', () => go('password', { why: 'change' }), 'quiet'), btn('Turn it off', () => go('password', { why: 'off' }), 'quiet')) : btn('Set a password', () => go('password', { why: 'new' }), 'quiet')) : null,
+    set('Where your answers are', null, h('p', { class: 'soft', role: 'status', 'data-where': '' }, whereWords()), h('p', { class: 'note talk' }, talkWhere()), damaged() ? h('p', { class: 'note' }, 'Some saved data on this device could not be read. A copy of it was kept, and nothing was thrown away.') : null),
     set('Backup copy', 'All your check-ins in one file, to keep somewhere safe or to move to another phone.' + (store.notes.copied ? ` Last one: ${dayName(store.notes.copied)}, with ${plural(num(store.notes.copiedN), 'check-in')}.` : ''), saveBox(), h('details', {}, h('summary', { class: 'link' }, 'Bring back a copy'), h('div', { class: 'mt8' }, restoreBox((m, undo) => { again(); toast(m, undo && 'Undo', undo); }))),
-      h('details', {}, h('summary', { class: 'link' }, 'Getting a new phone?'), steps(['Here, tap “Save a backup copy” and send it to yourself.', `On the new phone, open ${S.appName} and tap “I have a backup copy”.`, 'Choose the file.']))),
+      h('details', {}, h('summary', { class: 'link' }, 'Getting a new phone?'), steps(['Here, tap “Save a backup copy” and send it to yourself.', `On the new phone, open ${S.appName} and tap “I have a backup copy”.`, 'Choose the file.', ...(Safe.on ? ['Set a password there too. It does not come along.'] : [])]))),
     live().length && !FRAMED ? set('In plain words', 'Your check-ins as an ordinary page, to read, print or keep. Anyone who has it can read it.', wordsBox()) : null,
     canFeel() ? set('Under your finger', 'A light tick for every piece of glass you light.', h('div', { class: 'mt12' }, choice([['on', 'On'], ['off', 'Off']], store.notes.still ? 'off' : 'on', k => { store.note({ still: k === 'off' ? 1 : 0 }); feel(10); }, { class: 'seg low', 'aria-label': 'A light tick' }))) : null,
     set('The window on this phone', null, windowBox()),
@@ -4009,15 +4328,79 @@ VIEWS.yours = () => {
 };
 
 /* ------------------------------------------------------------------ *
+ *  The password: the screen in front of everything, and the one where it is
+ *  set, changed or taken away. What it does stands in safe.js.
+ * ------------------------------------------------------------------ */
+const AWAY = 5 * 60000, AWAY_WORDS = 'five minutes', LEAST = 6;
+function closeUp() { document.documentElement.classList.add('veiled'); location.reload(); }          // the key is only in this page's memory, so a fresh page is a locked one. Half-written words are saved on the way out, as always
+function passField(id, label, kind, more) {        // `kind` lets the phone's own password keeper offer the right thing
+  const e = h('input', { type: 'password', id, maxlength: 200, autocomplete: kind, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', ...more });
+  const see = h('button', { type: 'button', class: 'see', 'aria-label': 'Show what I type', onpointerdown: x => x.preventDefault(), onclick: () => { const on = e.type === 'password'; e.type = on ? 'text' : 'password'; see.textContent = on ? 'Hide' : 'Show'; see.setAttribute('aria-label', see.textContent + ' what I type'); } }, 'Show');
+  return { e, el: h('div', { class: 'pass' }, h('label', { for: id }, label), h('div', {}, e, see)) };
+}
+/* One form, one button, one line for what went wrong. `fn` returns the words to show, or nothing when all is well. */
+function passForm(fields, label, busy, fn) {
+  const warn = h('p', { class: 'warn', role: 'status' }), b = h('button', { type: 'submit', class: 'btn' }, label); let on = false;
+  const form = h('form', { novalidate: true, onsubmit: async e => {
+    e.preventDefault(); if (on) return; on = true; b.disabled = true; b.textContent = busy; warn.textContent = ''; await new Promise(r => setTimeout(r, 30)); let say; try { say = await fn(); } catch (x) { console.error(x); say = 'That did not work. Try once more.'; }
+    on = false; b.disabled = false; b.textContent = label; if (say) warn.textContent = say;
+  } }, h('input', { type: 'text', class: 'sr', autocomplete: 'username', value: 'With All', readonly: true, tabindex: '-1', 'aria-hidden': 'true' }), fields.map(f => f.el), warn, b);
+  fields.forEach((f, i) => { f.e.addEventListener('input', () => { warn.textContent = ''; }); if (fields[i + 1]) f.e.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fields[i + 1].e.focus(); } }); }); return form;
+}
+const NOTIT = 'That is not the password. Try again.';
+VIEWS.lock = () => {
+  const box = h('div', {}), put = (...k) => { box.replaceChildren(...add(h('div', {}), k).childNodes); }, inside = () => { ui.gate = false; begin(); };
+  const ask = () => { const p = passField('pw', 'Your password', 'current-password', { enterkeyhint: 'go' }); put(h('h1', {}, 'Welcome back'), passForm([p], 'Open', 'Opening…', async () => { if (await Safe.enter(p.e.value)) { inside(); return; } p.e.select(); return p.e.value ? NOTIT : 'Type your password first.'; }), h('div', { class: 'mt12' }, link('I forgot my password', lost))); };
+  const lost = () => {
+    const c = passField('spare', 'Your recovery code', 'off', { enterkeyhint: 'go' }), over = h('div', { class: 'mt12' }); c.e.type = 'text'; $('.see', c.el).remove(); c.e.setAttribute('autocapitalize', 'characters'); c.e.placeholder = 'XXXX-XXXX-XXXX';
+    const none = () => over.replaceChildren(h('div', { class: 'sure' }, h('p', {}, 'Without the password or the code, nobody can open what is here, and nobody can reset it for you. You can erase it and start again. If you saved a backup copy, you can bring your check-ins back from it.'), h('div', { class: 'acts' }, btn('Go back', ask, 'small'), btn('Erase and start again', sure, 'small quiet'))));
+    const sure = () => { over.replaceChildren(h('div', { class: 'sure' }, h('p', {}, 'One last time: erase everything on this phone for good?'), h('div', { class: 'acts' }, btn('No, keep it', lost, 'small'), btn('Yes, erase it all', async () => { await store.erase(state); try { history.replaceState(null, '', '#home'); } catch (e) {} ui.greeted = true; inside(); toast('Everything is erased.'); }, 'small danger')))); over.scrollIntoView({ block: 'nearest', behavior: smooth() }); };
+    over.append(link('I don’t have the code', none));
+    put(h('h1', {}, 'Use your recovery code'), h('p', { class: 'soft mt8' }, 'You got it when you set the password: twelve letters and numbers.'), passForm([c], 'Open', 'Opening…', async () => { if (await Safe.enter(c.e.value, true)) { ui.freed = true; inside(); go('password', { why: 'change' }); return; } c.e.select(); return c.e.value ? 'That is not the code. Check it letter by letter.' : 'Type your code first.'; }), h('div', { class: 'mt12' }, link('Try the password again', ask)), over);
+  };
+  ask(); const v = screen({ top: [nameplate('span', 'name', 'With All')], compact: 70, sh: 'calc(56px + var(--H) * .42)', body: box });
+  v.after = () => { Win.focus(null); Win.show('me'); Win.set({}); }; return v;                     // no light yet: it would tell the numbers
+};
+VIEWS.password = st => {
+  const why = st.why, box = h('div', {}), put = (...k) => { box.replaceChildren(...add(h('div', {}), k).childNodes); v && v.scroll.scrollTo(0, 0); }, done = say => { ui.freed = false; back('yours'); setTimeout(() => toast(say), 350); }; let v = null;
+  const now = why === 'new' || ui.freed ? null : passField('pw', why === 'off' ? 'Your password' : 'Your password now', 'current-password', { enterkeyhint: why === 'off' ? 'go' : 'next' });
+  if (why === 'off') put(h('h1', {}, 'Turn the password off?'), h('p', { class: 'soft mt8' }, 'Your entries stay. Anyone who can open this phone could read them again.'), passForm([now], 'Turn it off', 'Turning it off…', async () => {
+    if (!await Safe.check(now.e.value)) { now.e.select(); return now.e.value ? NOTIT : 'Type your password first.'; } store.save(state); if (!Safe.stop()) return 'This phone did not let the app do that. Your password is still on.'; done('The password is off.');
+  }));
+  else {
+    const a = passField('new1', why === 'new' ? 'Password' : 'New password', 'new-password', { enterkeyhint: 'next' }), b = passField('new2', 'Once more', 'new-password', { enterkeyhint: 'go' });
+    put(h('h1', {}, ui.freed ? 'You’re in. Choose a new password' : why === 'new' ? 'Choose a password' : 'Change the password'), h('p', { class: 'soft mt8' }, why === 'new' ? `The app will ask for it when you open it, and when you come back after ${AWAY_WORDS}.` : 'You get a new recovery code with it. The old one stops working.'), passForm([now, a, b].filter(Boolean), 'Next', 'One moment…', async () => {
+      const p = Safe.plain(a.e.value); if (now && !await Safe.check(now.e.value)) { now.e.select(); return now.e.value ? NOTIT : 'Type your password now first.'; }
+      if (p.length < LEAST) { a.e.focus(); return `Use at least ${LEAST} letters or numbers.`; } if (Safe.plain(b.e.value) !== p) { b.e.select(); return 'The two are not the same. Type it once more.'; } keep(p);
+    }), ui.freed ? h('div', { class: 'mt12' }, link('Not now', () => { ui.freed = false; back('home'); })) : null);
+  }
+  function keep(p) {                               // nothing is locked before the code has been seen
+    const code = Safe.code(), warn = h('p', { class: 'warn', role: 'status' }), b = btn(why === 'new' ? 'I have it. Lock my entries' : 'I have it. Change the password', async () => {
+      b.disabled = true; const was = b.textContent; b.textContent = 'One moment…'; await new Promise(r => setTimeout(r, 30)); let ok = false; try { if (why === 'new') { store.save(state); ok = await Safe.start(p, code); if (ok) { store.peek(); store.sync(state); } } else ok = await Safe.change(p, code); } catch (e) { console.error(e); }
+      if (ui.view !== v) return; b.disabled = false; b.textContent = was; if (ok) done(why === 'new' ? 'Your entries are locked.' : 'Your password is changed.'); else warn.textContent = why === 'new' ? 'This phone did not let the app do that. Nothing was changed.' : 'That did not work. Your old password still opens the app.';
+    });
+    put(h('h1', { tabindex: '-1' }, 'Write this code down'), h('p', { class: 'soft mt8' }, 'If you ever forget your password, this code opens the app. Put it on paper, or somewhere that is not this phone.'), h('p', { class: 'code' }, code), h('div', { style: { 'text-align': 'center' } }, link('Copy it', async e => { const t = e.currentTarget; try { await navigator.clipboard.writeText(code); t.textContent = 'Copied'; } catch (x) { const r = document.createRange(); r.selectNodeContents($('.code', box)); getSelection().removeAllRanges(); getSelection().addRange(r); } })),
+      h('p', { class: 'mt16' }, 'Nobody can reset the password for you. Without the password and without this code, your entries stay locked for good.'), warn, b); $('h1', box).focus({ preventScroll: true });
+  }
+  v = screen({ top: [ib('back', 'Back', () => { ui.freed = false; back('yours'); })], compact: 70, sh: 'calc(56px + clamp(70px, min(var(--H) * .24, var(--H) - 500px), 240px))', body: box });
+  v.slide = true; v.after = () => { Win.focus(null); Win.show('me'); Win.set(levelsNow()); }; return v;
+};
+
+/* ------------------------------------------------------------------ *
  *  Start
  * ------------------------------------------------------------------ */
 function boot() {
-  store.peek(); const mine0 = state = store.read() || blank();   // this object stays the person's own for as long as the page is open
-  store.saw(state.draft); store.me = mine0; if (state.draft && state.draft.id && !worth(state.draft)) foldDraft(true);         // changes to a day that has passed
   for (const [k, t, ic] of [['home', 'Home', 'home'], ['checkin', 'Check in', 'check'], ['growth', 'Growth', 'growth'], ['yours', 'Make it yours', 'yours']])
     $('#tabs').append(h('button', { type: 'button', 'data-go': k, onclick: () => { if (k === 'checkin') askCheckin(); else if (ui.st.view === k) ui.view.scroll.scrollTo({ top: 0, behavior: smooth() }); else go(k); } }, icon(ic), t));
-  document.title = (state.settings && state.settings.appName) || 'With All';
+  document.title = 'With All';
   $('#exbar').hidden = true; sizes(); requestAnimationFrame(() => setTimeout(() => Win.start(), 0));      // words first, right behind them the pictures, and the 3D window when it is ready
+  if (!Safe.shut()) { begin(); return; }
+  ui.gate = true; render({ view: 'lock' }, 0); addEventListener('storage', e => { if (ui.gate && (e.key === KEY + '.lock' || e.key === null)) location.reload(); });          // set anew, taken away or erased in another copy
+}
+function begin() {
+  store.peek(); const mine0 = state = store.read() || blank();   // this object stays the person's own for as long as the page is open
+  store.saw(state.draft); store.me = mine0; if (state.draft && state.draft.id && !worth(state.draft)) foldDraft(true);         // changes to a day that has passed
+  if (Safe.on) store.sync(state);
   let was = null; try { was = history.state; } catch (e) {}
   const w = location.hash.slice(1);
   if (was && was.wa && (!w || w === (HASH[was.view] || 'home'))) { ui.i = was.i || 0; const st = guard(was); ui.stack.push({ ...st, i: ui.i }); const E = st.view === 'entry' && waiting({ id: st.id }); if (E) ui.edit = copy(E); if (st !== was) go(st.view, st, { replace: true }); else render(st, 0); } else fromHash();
@@ -4025,7 +4408,7 @@ function boot() {
 
   const calm = () => TABBED.includes(ui.st.view) && !ui.edit && !example() && !(document.activeElement && document.activeElement.matches('input,textarea'));
   addEventListener('keepready', () => { if (ui.st && ui.st.view === 'yours' && calm()) again(); });          // the home screen part of the web version starts after this one
-  store.typing = () => !example() && ui.st && ['checkin', 'bridge'].includes(ui.st.view);
+  store.typing = () => !example() && ui.st && ['checkin', 'bridge', 'quick'].includes(ui.st.view);
   store.onmerge = changed => {
     if (!changed || example()) return; const at = ui.st.view;
     if (state.settings && ['welcome', 'first', 'setup'].includes(at)) { ui.setup = null; go('home', {}, { replace: true }); if (at === 'setup' || live().length) toast('We found your entries.'); }
@@ -4036,16 +4419,23 @@ function boot() {
   store.onkept = () => { if (example()) return; for (const e of document.querySelectorAll('[data-where]')) e.textContent = whereWords(); if (ui.view && ui.view.kept) ui.view.kept(); };
   store.ontrouble = () => toast('This page cannot keep your answers. Save a backup copy in Make it yours before you close it.');
   setTimeout(() => store.connect(mine0), 60);
+  let leaves = false; const locks = () => {        // the password was set, changed or taken away in another copy of the app
+    if (leaves) return leaves === 'mute'; const m = Safe.moved(); if (!m) return false;
+    if (m === 'open') { Safe.let(); return false; }
+    leaves = Safe.on ? 'mute' : 'plain'; setTimeout(closeUp, 0); return leaves === 'mute';                   // ours is an old key: not a letter more. Without a key the last words still go down, and are taken in when it opens
+  };
+  store.onlock = locks;
 
   addEventListener('storage', e => {               // the same app open in another tab
-    if (e.key === KEY + '.notes') { store.peek(); editMoved(); return; }
-    if (e.key !== KEY || example()) return;
-    if (e.newValue === null) { store.peek(); ui.edit = null; Object.assign(state, blank()); go('welcome', {}, { replace: true }); return; }
+    const had = Safe.on; if (e.key && !e.key.startsWith(KEY) || locks() || leaves) return; const free = had && !Safe.on, none = free && !example() && Safe.raw(KEY) === null;          // taking a password away writes the plain words first. No lock and no words: everything was erased
+    if (e.key === Safe.at(KEY + '.notes') && !free) { store.peek(); editMoved(); return; }
+    if (example() || !free && e.key !== Safe.at(KEY) && e.key !== KEY) return;
+    if (none || !free && e.key === Safe.at(KEY) && e.newValue === null) { store.peek(); ui.edit = null; Object.assign(state, blank()); go('welcome', {}, { replace: true }); return; }
     look();
   });
   function editMoved() { const was = ui.edit; if (!followEdit()) return; again(); if (!ui.edit && was) toast('This correction was closed in the other window.'); }
   function look() {                                // shows what the other copy has written, also when this one slept through it
-    if (example() || !ui.st) return; const d = state.draft, r = store.sync(state); editMoved();
+    if (example() || !ui.st || locks() || leaves) return; const d = state.draft, r = store.sync(state); editMoved();
     if (!state.settings && store.typing()) { go('welcome', {}, { replace: true }); return; }
     if (r.mixed) saveSoon(); if (!store.typing()) { store.onmerge(r.changed); return; }
     if (state.draft !== d) { go('home', {}, { replace: true }); if (today()) toast('This check-in is already finished.'); return; }
@@ -4055,13 +4445,19 @@ function boot() {
   }
   addEventListener('pageshow', e => { if (e.persisted) look(); });
   let day = new Date().toDateString();
+  let left = 0; const veil = on => document.documentElement.classList.toggle('veiled', on), tooLong = () => Safe.on && left && Math.abs(Date.now() - left) >= AWAY;
+  addEventListener('pageshow', e => { if (e.persisted && tooLong()) closeUp(); });
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = Date.now(); if (Safe.on) veil(true); } else { if (tooLong()) { closeUp(); return; } if (!leaves) veil(false); left = 0; }
     if (document.hidden) { if (ui.edit) noteEdit(); if (!example()) store.flush(state); Win.call('pause'); return; }
     look(); if (!Walk.on) Win.awake(); store.retry(); if (day !== new Date().toDateString()) { day = new Date().toDateString(); if (calm()) { if (state.draft && state.draft.id && !worth(state.draft)) foldDraft(true); again(); if (!Walk.on) Win.anew(); } else if (sleptIn()) { go('home', {}, { replace: true }); if (!Walk.on) Win.anew(); } }
   });
   addEventListener('pagehide', () => { leaving(); if (ui.edit) noteEdit(); if (!example()) store.flush(state); });
   addEventListener('online', () => store.retry());
-  const field = () => { resting(); if (ui.view) ui.view.el.classList.toggle('writing', writing() && matchMedia('(pointer: coarse)').matches); };
+  let comes = 0; const field = () => {              // the button leaves at once, and comes back a moment later: a tap that ends the writing still finds what was under the finger
+    resting(); clearTimeout(comes); const on = () => writing() && matchMedia('(pointer: coarse)').matches; if (!ui.view) return;
+    if (on()) ui.view.el.classList.add('writing'); else comes = setTimeout(() => { if (ui.view && !on()) ui.view.el.classList.remove('writing'); }, 60);
+  };
   addEventListener('focusin', field); addEventListener('focusout', () => setTimeout(field, 60));
   addEventListener('hashchange', () => { const st = history.state; if (!st || !st.wa) fromHash(); });
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) Eye.move('hand', (e.clientX / innerWidth - .5) * 1.6, (e.clientY / innerHeight - .5) * 1.6); }, { passive: true });
