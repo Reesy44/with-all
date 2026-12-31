@@ -58,5 +58,28 @@
     }
    ]
   }
+ ],
+ "screenshots": [
+  {
+   "src": "shot-home.jpg",
+   "sizes": "824x1830",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "The window lights up with your answers"
+  },
+  {
+   "src": "shot-checkin.jpg",
+   "sizes": "824x1830",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "A number, a why and a plan for every part"
+  },
+  {
+   "src": "shot-walk.jpg",
+   "sizes": "824x1830",
+   "type": "image/jpeg",
+   "form_factor": "narrow",
+   "label": "Walk through your check-ins"
+  }
  ]
 }
